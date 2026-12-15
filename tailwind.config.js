@@ -12,7 +12,8 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+                // خط Cairo العربي بدل Figtree
+                sans: ['Cairo', ...defaultTheme.fontFamily.sans],
             },
         },
     },
