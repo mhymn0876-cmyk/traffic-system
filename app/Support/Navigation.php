@@ -1,0 +1,79 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\User;
+use Illuminate\Support\Facades\Route;
+
+// كل مميزات كل نوع مستخدم في مكان واحد.
+// الشريط الجانبي والشريط السفلي يقروا من هنا.
+// الميزة اللي صفحتها لسه ما تبرمجتش تظهر رمادية بعلامة «قريبًا»،
+// وأول ما يتعرّف مسارها في routes/web.php بنفس الاسم تصير رابط تلقائيًا.
+class Navigation
+{
+    // primary = تظهر في الشريط السفلي على الجوال (4 بالكثير)، والباقي في «المزيد»
+    public static function items(User $user): array
+    {
+        $items = match ($user->type) {
+            'admin' => [
+                ['admin.dashboard',     'الرئيسية',       'home',           true],
+                ['admin.reports.index', 'البلاغات',       'inbox',          true],
+                ['admin.users.index',   'المستخدمون',     'users',          true],
+                ['admin.search',        'البحث',          'search',         false],
+                ['admin.audit.index',   'سجل الإجراءات',  'clipboard',      false],
+            ],
+            'police' => [
+                ['police.dashboard',          'الرئيسية',          'home',     true],
+                ['police.reports.index',      'البلاغات المحوّلة', 'inbox',    true],
+                ['police.violations.create',  'تحرير مخالفة',      'pencil',   true],
+                ['police.violations.index',   'المخالفات',         'warning',  false],
+                ['police.impoundments.index', 'الحجز',             'lock',     false],
+                ['police.search',             'البحث',             'search',   false],
+            ],
+            default => array_merge(
+                [
+                    ['citizen.dashboard',      'الرئيسية',  'home',     true],
+                    ['citizen.reports.create', 'بلاغ جديد', 'plus',     true],
+                    ['citizen.reports.index',  'بلاغاتي',   'document', true],
+                ],
+                $user->isDriver()
+                    ? [
+                        ['driver.vehicles.index',   'رخصتي ومركباتي', 'truck',   false],
+                        ['driver.violations.index', 'مخالفاتي',       'warning', false],
+                    ]
+                    : [
+                        ['citizen.identity.create', 'ربط الهوية', 'id', false],
+                    ],
+            ),
+        };
+
+        // مشترك للجميع
+        $items[] = ['notifications.index', 'التنبيهات',     'bell', true];
+        $items[] = ['profile.edit',        'الملف الشخصي', 'user', false];
+
+        return array_map(fn (array $i) => [
+            'route'     => $i[0],
+            'label'     => $i[1],
+            'icon'      => $i[2],
+            'primary'   => $i[3],
+            'available' => Route::has($i[0]),
+            'url'       => Route::has($i[0]) ? route($i[0]) : null,
+            'active'    => request()->routeIs($i[0], self::group($i[0])),
+        ], $items);
+    }
+
+    // admin.users.index يكون نشط حتى في admin.users.create وadmin.users.edit
+    private static function group(string $route): string
+    {
+        return str_ends_with($route, '.index') ? substr($route, 0, -6).'.*' : $route;
+    }
+
+    public static function typeLabel(User $user): string
+    {
+        return match ($user->type) {
+            'admin'  => 'مدير النظام',
+            'police' => 'شرطي',
+            default  => $user->isDriver() ? 'سائق' : 'مواطن',
+        };
+    }
+}

@@ -56,6 +56,15 @@ class LoginRequest extends FormRequest
         }
 
         RateLimiter::clear($this->throttleKey());
+
+        // FR-02: الحساب الموقوف ما يدخلش
+        if (! Auth::user()->is_active) {
+            Auth::guard('web')->logout();
+
+            throw ValidationException::withMessages([
+                'email' => 'حسابك موقوف. تواصل مع إدارة النظام.',
+            ]);
+        }
     }
 
     /**

@@ -16,6 +16,9 @@ class User extends Authenticatable
 
     protected $hidden = ['password', 'remember_token'];
 
+    // نفس القيم الافتراضية اللي في قاعدة البيانات، باش تكون موجودة حتى قبل ما ينقرا المستخدم من القاعدة
+    protected $attributes = ['type' => 'citizen', 'is_active' => true];
+
     protected function casts(): array
     {
         return [

@@ -15,6 +15,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'type' => \App\Http\Middleware\EnsureUserType::class,
         ]);
+
+        // يطلّع الحساب الموقوف في أي صفحة
+        $middleware->web(append: [
+            \App\Http\Middleware\EnsureAccountIsActive::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

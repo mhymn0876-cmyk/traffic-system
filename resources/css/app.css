@@ -1,3 +1,6 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* عناصر Alpine المخفية ما تظهرش لحظة تحميل الصفحة */
+[x-cloak] { display: none !important; }

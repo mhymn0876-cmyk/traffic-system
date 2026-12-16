@@ -3,29 +3,26 @@
 namespace App\Http\Requests;
 
 use App\Models\User;
-use Illuminate\Contracts\Validation\ValidationRule;
+use App\Rules\LibyanPhone;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
+// FR-04: الحقول المسموح للمستخدم يعدّلها بروحه.
+// الرقم الوطني وبيانات الشرطي والرقم الوظيفي ما ينفعش يعدلها (المدير بس يعدّل بيانات الشرطي)
 class ProfileUpdateRequest extends FormRequest
 {
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, ValidationRule|array<mixed>|string>
-     */
     public function rules(): array
     {
-        return [
-            'name' => ['required', 'string', 'max:255'],
-            'email' => [
-                'required',
-                'string',
-                'lowercase',
-                'email',
-                'max:255',
-                Rule::unique(User::class)->ignore($this->user()->id),
-            ],
+        $rules = [
+            'name'  => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique(User::class)->ignore($this->user()->id)],
+            'phone' => [$this->user()->isCitizen() ? 'required' : 'nullable', new LibyanPhone],
         ];
+
+        if ($this->user()->isCitizen()) {
+            $rules['city'] = ['nullable', 'string', 'max:100'];
+        }
+
+        return $rules;
     }
 }

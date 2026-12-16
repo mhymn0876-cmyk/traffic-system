@@ -3,58 +3,56 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Models\AuditLog;
+use App\Rules\LibyanPhone;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Redirect;
 use Illuminate\View\View;
 
+// FR-04: عرض بيانات الحساب وتعديل المسموح منها
 class ProfileController extends Controller
 {
-    /**
-     * Display the user's profile form.
-     */
     public function edit(Request $request): View
     {
-        return view('profile.edit', [
-            'user' => $request->user(),
-        ]);
+        $user = $request->user()->load(['citizen.driver.drivingLicense', 'policeOfficer', 'admin']);
+
+        return view('profile.edit', compact('user'));
     }
 
-    /**
-     * Update the user's profile information.
-     */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
-        $request->user()->fill($request->validated());
+        $user = $request->user();
+        $data = $request->validated();
+        $data['phone'] = LibyanPhone::normalize($data['phone'] ?? null);
 
-        if ($request->user()->isDirty('email')) {
-            $request->user()->email_verified_at = null;
+        $old = [];
+        $new = [];
+
+        foreach (['name', 'email', 'phone'] as $field) {
+            if ($user->{$field} != $data[$field]) {
+                $old[$field] = $user->{$field};
+                $new[$field] = $data[$field];
+            }
         }
 
-        $request->user()->save();
+        $user->fill(collect($data)->only(['name', 'email', 'phone'])->all());
 
-        return Redirect::route('profile.edit')->with('status', 'profile-updated');
-    }
+        if ($user->isDirty('email')) {
+            $user->email_verified_at = null;
+        }
 
-    /**
-     * Delete the user's account.
-     */
-    public function destroy(Request $request): RedirectResponse
-    {
-        $request->validateWithBag('userDeletion', [
-            'password' => ['required', 'current_password'],
-        ]);
+        $user->save();
 
-        $user = $request->user();
+        if ($user->isCitizen() && array_key_exists('city', $data) && $user->citizen && $user->citizen->city != $data['city']) {
+            $old['city'] = $user->citizen->city;
+            $new['city'] = $data['city'];
+            $user->citizen->update(['city' => $data['city']]);
+        }
 
-        Auth::logout();
+        if ($new) {
+            AuditLog::record('profile_updated', $user, $old, $new);
+        }
 
-        $user->delete();
-
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
-
-        return Redirect::to('/');
+        return redirect()->route('profile.edit')->with('success', 'تم حفظ بياناتك.');
     }
 }
