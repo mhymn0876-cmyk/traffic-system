@@ -4,3 +4,8 @@
 
 /* عناصر Alpine المخفية ما تظهرش لحظة تحميل الصفحة */
 [x-cloak] { display: none !important; }
+
+/* من يفضّل تقليل الحركة في إعدادات جهازه ما تظهرلهش الحركات */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+}

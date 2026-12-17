@@ -20,6 +20,15 @@ class Violation extends Model
         });
     }
 
+    // رقم مرجعي جديد بالشكل VL-2026-000123 (يستخدمه نموذج المخالفة في FR-10)
+    public static function nextReference(): string
+    {
+        $prefix = 'VL-'.now()->year.'-';
+        $last = static::where('reference_no', 'like', $prefix.'%')->max('reference_no');
+
+        return $prefix.str_pad((string) ($last ? ((int) substr($last, -6)) + 1 : 1), 6, '0', STR_PAD_LEFT);
+    }
+
     public function vehicle()     { return $this->belongsTo(Vehicle::class); }
     public function officer()     { return $this->belongsTo(PoliceOfficer::class, 'officer_id', 'user_id'); }
     public function type()        { return $this->belongsTo(ViolationType::class, 'violation_type_id'); }

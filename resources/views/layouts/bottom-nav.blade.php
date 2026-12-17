@@ -5,7 +5,7 @@
     <nav class="fixed inset-x-0 bottom-0 z-40 bg-white border-t border-slate-200 shadow-[0_-4px_12px_rgba(0,0,0,0.04)] pb-[env(safe-area-inset-bottom)]" aria-label="القائمة السفلية">
         <div class="grid grid-cols-5">
             @foreach ($primary as $item)
-                @php $cls = 'relative flex flex-col items-center justify-center gap-0.5 min-h-[60px] px-1 text-[11px] font-medium'; @endphp
+                @php $cls = 'relative flex flex-col items-center justify-center gap-0.5 min-h-[60px] px-1 text-[11px] font-medium transition active:scale-90'; @endphp
                 @if ($item['available'])
                     <a href="{{ $item['url'] }}" @if ($item['active']) aria-current="page" @endif
                        class="{{ $cls }} {{ $item['active'] ? 'text-slate-900' : 'text-slate-500' }}">
@@ -29,7 +29,7 @@
             @endforeach
 
             <button type="button" @click="more = true" :aria-expanded="more"
-                    class="flex flex-col items-center justify-center gap-0.5 min-h-[60px] text-[11px] font-medium text-slate-500">
+                    class="flex flex-col items-center justify-center gap-0.5 min-h-[60px] text-[11px] font-medium text-slate-500 transition active:scale-90">
                 <x-icon name="more" class="w-6 h-6" />
                 <span>المزيد</span>
             </button>
@@ -61,7 +61,7 @@
 
         <div class="grid grid-cols-3 sm:grid-cols-4 gap-3">
             @foreach ($nav as $item)
-                @php $tile = 'relative flex flex-col items-center justify-center gap-2 rounded-xl border p-3 min-h-[88px] text-center text-xs font-medium'; @endphp
+                @php $tile = 'relative flex flex-col items-center justify-center gap-2 rounded-xl border p-3 min-h-[88px] text-center text-xs font-medium transition active:scale-95'; @endphp
                 @if ($item['available'])
                     <a href="{{ $item['url'] }}" class="{{ $tile }} {{ $item['active'] ? 'border-amber-400 bg-amber-50 text-slate-900' : 'border-slate-200 text-slate-700 hover:bg-slate-50' }}">
                         <x-icon :name="$item['icon']" class="w-7 h-7" />

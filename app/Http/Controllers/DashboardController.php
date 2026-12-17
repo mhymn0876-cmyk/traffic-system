@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AuditLog;
 use App\Models\Impoundment;
 use App\Models\Report;
 use App\Models\User;
@@ -72,14 +73,24 @@ class DashboardController extends Controller
         $user = $request->user();
 
         $stats = [
-            'unhandled'    => Report::unhandled()->count(),
-            'mine'         => Report::where('handled_by', $user->id)->where('status', 'under_review')->count(),
-            'users'        => User::count(),
-            'impounded'    => Impoundment::where('status', 'active')->count(),
+            'unhandled' => Report::unhandled()->count(),
+            'mine'      => Report::where('handled_by', $user->id)->where('status', 'under_review')->count(),
+            'users'     => User::count(),
+            'impounded' => Impoundment::where('status', 'active')->count(),
         ];
 
-        $latestUnhandled = Report::unhandled()->oldest()->take(5)->get();
+        // توزيع البلاغات حسب الحالة وحسب النوع (للأشرطة في اللوحة)
+        $byStatus = Report::selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
+        $byType   = Report::selectRaw('type, count(*) as total')->groupBy('type')->orderByDesc('total')->pluck('total', 'type');
 
-        return view('dashboards.admin', compact('stats', 'latestUnhandled'));
+        // أقدم بلاغ ينتظر: لو تجاوز مدة التذكير يظهر تحذير
+        $oldest = Report::unhandled()->oldest()->first();
+        $overdue = $oldest && $oldest->created_at->lt(now()->subHours(config('traffic.report_handling_reminder_hours', 2)));
+
+        $latestUnhandled = Report::unhandled()->oldest()->take(5)->get();
+        $activity = AuditLog::with('user')->where('action', '!=', 'login')->where('action', '!=', 'logout')
+            ->latest('created_at')->latest('id')->take(6)->get();
+
+        return view('dashboards.admin', compact('stats', 'byStatus', 'byType', 'latestUnhandled', 'activity', 'overdue', 'oldest'));
     }
 }

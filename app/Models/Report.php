@@ -20,5 +20,14 @@ class Report extends Model
     public function statusHistory() { return $this->hasMany(ReportStatusHistory::class)->orderBy('created_at'); }
 
     // بلاغات جديدة لم يستلمها أي مدير بعد
+    // رقم مرجعي جديد بالشكل RP-2026-000123 (يستخدمه نموذج البلاغ في FR-08)
+    public static function nextReference(): string
+    {
+        $prefix = 'RP-'.now()->year.'-';
+        $last = static::where('reference_no', 'like', $prefix.'%')->max('reference_no');
+
+        return $prefix.str_pad((string) ($last ? ((int) substr($last, -6)) + 1 : 1), 6, '0', STR_PAD_LEFT);
+    }
+
     public function scopeUnhandled($query) { return $query->where('status', 'new')->whereNull('handled_by'); }
 }

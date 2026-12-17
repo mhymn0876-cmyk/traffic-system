@@ -49,7 +49,7 @@
         {{-- جوال: بطاقات --}}
         <ul class="md:hidden space-y-3">
             @foreach ($users as $user)
-                <li class="bg-white rounded-xl shadow-sm ring-1 ring-slate-200 p-4">
+                <li class="bg-white rounded-2xl shadow-sm ring-1 ring-slate-200 p-4 transition hover:shadow-md hover:ring-slate-300 animate-fade-up" style="animation-delay: {{ $loop->index * 40 }}ms">
                     <div class="flex items-start justify-between gap-3">
                         <a href="{{ route('admin.users.edit', $user) }}" class="min-w-0">
                             <div class="font-bold truncate">{{ $user->name }}</div>
@@ -72,7 +72,7 @@
         </ul>
 
         {{-- تابلت وكمبيوتر: جدول --}}
-        <div class="hidden md:block bg-white rounded-xl shadow-sm ring-1 ring-slate-200 overflow-x-auto">
+        <div class="hidden md:block bg-white rounded-2xl shadow-sm ring-1 ring-slate-200 overflow-x-auto animate-fade-up">
             <table class="min-w-full text-sm">
                 <thead class="bg-slate-50 text-slate-500">
                     <tr>
@@ -86,11 +86,16 @@
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                     @foreach ($users as $user)
-                        <tr class="hover:bg-slate-50 {{ $user->is_active ? '' : 'bg-red-50/40' }}">
+                        <tr class="group transition hover:bg-slate-50 {{ $user->is_active ? '' : 'bg-red-50/40' }}">
                             <td class="px-4 lg:px-6 py-3">
+                                <div class="flex items-center gap-3">
+                                <span class="hidden lg:flex w-9 h-9 shrink-0 items-center justify-center rounded-full font-bold text-sm transition group-hover:scale-110 {{ ['citizen' => 'bg-blue-100 text-blue-700', 'police' => 'bg-purple-100 text-purple-700', 'admin' => 'bg-amber-100 text-amber-700'][$user->type] }}">{{ mb_substr($user->name, 0, 1) }}</span>
+                                <div class="min-w-0">
                                 <div class="font-semibold text-slate-800">{{ $user->name }}</div>
                                 <div class="text-xs text-slate-500 text-right" dir="ltr">{{ $user->email }}</div>
                                 <div class="text-xs text-slate-400 mt-0.5">@include('admin.users._user-meta')</div>
+                                </div>
+                                </div>
                             </td>
                             <td class="px-4 lg:px-6 py-3"><x-badge :color="$typeColors[$user->type]">{{ $typeLabels[$user->type] }}</x-badge></td>
                             <td class="px-4 lg:px-6 py-3 hidden lg:table-cell text-right" dir="ltr">{{ $user->phone ?? '—' }}</td>

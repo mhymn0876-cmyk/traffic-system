@@ -39,15 +39,15 @@
 
                         <div class="flex items-center gap-1 sm:gap-2 shrink-0">
                             @if (Route::has('notifications.index'))
-                                <a href="{{ route('notifications.index') }}" class="relative p-2 rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-800" aria-label="التنبيهات">
-                                    <x-icon name="bell" />
+                                <a href="{{ route('notifications.index') }}" class="group relative p-2 rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-800 transition" aria-label="التنبيهات">
+                                    <x-icon name="bell" class="w-6 h-6 transition group-hover:rotate-12" />
                                     @if ($unread)
-                                        <span class="absolute top-1 end-1 min-w-[1.1rem] h-[1.1rem] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center">{{ $unread > 9 ? '9+' : $unread }}</span>
+                                        <span class="absolute top-1 end-1 min-w-[1.1rem] h-[1.1rem] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-white">{{ $unread > 9 ? '9+' : $unread }}</span>
                                     @endif
                                 </a>
                             @endif
-                            <a href="{{ route('profile.edit') }}" class="flex items-center gap-2 rounded-full p-1 sm:pe-3 hover:bg-slate-100" aria-label="الملف الشخصي">
-                                <span class="w-8 h-8 rounded-full bg-slate-800 text-white flex items-center justify-center text-sm font-bold">{{ mb_substr($user->name, 0, 1) }}</span>
+                            <a href="{{ route('profile.edit') }}" class="group flex items-center gap-2 rounded-full p-1 sm:pe-3 hover:bg-slate-100 transition" aria-label="الملف الشخصي">
+                                <span class="w-8 h-8 rounded-full bg-gradient-to-br from-slate-700 to-slate-900 text-white flex items-center justify-center text-sm font-bold transition group-hover:scale-105">{{ mb_substr($user->name, 0, 1) }}</span>
                                 <span class="hidden sm:block text-sm leading-tight text-start">
                                     <span class="block font-semibold text-slate-700 max-w-[10rem] truncate">{{ $user->name }}</span>
                                     <span class="block text-xs text-slate-400">{{ \App\Support\Navigation::typeLabel($user) }}</span>
