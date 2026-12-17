@@ -1,0 +1,126 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Report;
+use App\Models\User;
+use App\Models\Vehicle;
+use App\Models\Violation;
+use App\Models\ViolationType;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+
+// بيانات تجريبية لتجربة صفحات المدير قبل ما تكتمل صفحات المواطن والشرطي:
+// 8 بلاغات بكل الحالات، ومركبة ومخالفتين، وتنبيهات وسجل إجراءات.
+// التشغيل (بعد UserSeeder وViolationTypeSeeder):
+//   php artisan db:seed --class=DemoDataSeeder
+class DemoDataSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $citizen = User::where('email', 'citizen@traffic.test')->firstOrFail();
+        $admin   = User::where('email', 'admin@traffic.test')->firstOrFail();
+        $admin2  = User::where('email', 'admin2@traffic.test')->firstOrFail();
+        $police  = User::where('email', 'police@traffic.test')->firstOrFail();
+
+        if (Report::where('reporter_id', $citizen->id)->exists()) {
+            $this->command?->warn('البيانات التجريبية موجودة من قبل.');
+            return;
+        }
+
+        // [النوع، المنطقة، الموقع، الوصف، منذ كم دقيقة، الحالة، المدير، الشرطي، سبب القرار]
+        $reports = [
+            ['road_damage',       'طرابلس المركز', 'شارع عمر المختار قرب الجامع', 'حفرة كبيرة في وسط الطريق تسببت في أضرار للسيارات.', 190,  'new',          null,    null,    null],
+            ['accident',          'تاجوراء',        'الطريق الساحلي، جزيرة الدوران', 'تصادم بين سيارتين بدون إصابات، والطريق مقفول جزئيًا.', 25,   'new',          null,    null,    null],
+            ['broken_signal',     'جنزور',          'تقاطع شارع الدراسات العليا',    'الإشارة الضوئية طافية من الصبح.',                        70,   'new',          null,    null,    null],
+            ['abandoned_vehicle', 'عين زارة',       'قدام مدرسة الشهداء',            'سيارة بدون لوحات واقفة من أكثر من أسبوع.',              600,  'under_review', $admin,  null,    null],
+            ['accident',          'طرابلس المركز', 'شارع الجمهورية',                'حادث دراجة نارية مع سيارة، يحتاج حضور دورية.',           1500, 'forwarded',    $admin,  $police, null],
+            ['road_damage',       'سوق الجمعة',     'طريق الشط',                     'هبوط في الأسفلت على اليمين.',                            3000, 'accepted',     $admin2, null,    'تم إبلاغ جهاز الطرق وجدولة الصيانة.'],
+            ['congestion',        'طرابلس المركز', 'ميدان الشهداء',                 'ازدحام شديد وقت الذروة.',                                4400, 'rejected',     $admin,  null,    'ازدحام وقت الذروة المعتاد وما يحتاجش تدخل.'],
+            ['broken_signal',     'تاجوراء',        'تقاطع سوق الثلاثاء',            'الإشارة تعطي أخضر للاتجاهين.',                          8000, 'closed',       $admin2, null,    'تم إصلاح الإشارة.'],
+        ];
+
+        $flow = [
+            'new'          => ['new'],
+            'under_review' => ['new', 'under_review'],
+            'forwarded'    => ['new', 'under_review', 'forwarded'],
+            'accepted'     => ['new', 'under_review', 'accepted'],
+            'rejected'     => ['new', 'under_review', 'rejected'],
+            'closed'       => ['new', 'under_review', 'accepted', 'closed'],
+        ];
+        $notes = [
+            'new' => 'أرسل المواطن البلاغ', 'under_review' => 'استلم مدير النظام البلاغ',
+            'forwarded' => 'حُوّل البلاغ لشرطي للنزول الميداني', 'closed' => 'أُغلق البلاغ',
+        ];
+
+        foreach ($reports as [$type, $area, $location, $description, $minutes, $status, $handler, $officer, $decision]) {
+            $created = now()->subMinutes($minutes);
+
+            $report = Report::create([
+                'reference_no'        => Report::nextReference(),
+                'reporter_id'         => $citizen->id,
+                'handled_by'          => $handler?->id,
+                'assigned_officer_id' => $officer?->id,
+                'type'                => $type,
+                'description'         => $description,
+                'area'                => $area,
+                'location'            => $location,
+                'occurred_at'         => $created->copy()->subMinutes(15),
+                'status'              => $status,
+                'decision_note'       => $decision,
+            ]);
+            $report->forceFill(['created_at' => $created, 'updated_at' => $created->copy()->addMinutes(20 * (count($flow[$status]) - 1))])->saveQuietly();
+
+            $previous = null;
+            foreach ($flow[$status] as $step => $state) {
+                $at = $created->copy()->addMinutes(20 * $step);
+                DB::table('report_status_history')->insert([
+                    'report_id' => $report->id, 'old_status' => $previous, 'new_status' => $state,
+                    'note' => $notes[$state] ?? $decision, 'created_at' => $at,
+                ]);
+                if ($state !== 'new') {
+                    DB::table('audit_logs')->insert([
+                        'user_id' => $state === 'forwarded' || $state === 'closed' ? $handler?->id : $handler?->id,
+                        'action' => "report_{$state}", 'entity_type' => 'Report', 'entity_id' => $report->id,
+                        'old_values' => json_encode(['status' => $previous]), 'new_values' => json_encode(['status' => $state], JSON_UNESCAPED_UNICODE),
+                        'ip_address' => '127.0.0.1', 'created_at' => $at,
+                    ]);
+                }
+                $previous = $state;
+            }
+        }
+
+        // تنبيهات للمدراء عن البلاغات الجديدة
+        foreach (Report::unhandled()->get() as $report) {
+            foreach ([$admin, $admin2] as $a) {
+                DB::table('notifications')->insert([
+                    'user_id' => $a->id, 'type' => 'report_new', 'title' => 'بلاغ جديد',
+                    'message' => "وصل بلاغ جديد رقم {$report->reference_no} في منطقة {$report->area}.",
+                    'related_type' => 'report', 'related_id' => $report->id,
+                    'created_at' => $report->created_at, 'updated_at' => $report->created_at,
+                ]);
+            }
+        }
+
+        // مركبة ومخالفتين للبحث (المالك لسه ما ربطش هويته)
+        $vehicle = Vehicle::firstOrCreate(['plate_number' => '5-100001'], [
+            'owner_national_id' => '119900000001', 'make' => 'تويوتا', 'model' => 'كامري',
+            'color' => 'أبيض', 'manufacture_year' => 2019, 'synced_at' => now(),
+        ]);
+
+        $types = ViolationType::orderBy('id')->get();
+        if ($types->isNotEmpty()) {
+            Violation::create([
+                'reference_no' => Violation::nextReference(), 'vehicle_id' => $vehicle->id, 'officer_id' => $police->id,
+                'violation_type_id' => $types[0]->id, 'location' => 'طريق المطار', 'occurred_at' => now()->subDay(),
+            ]);
+            Violation::create([
+                'reference_no' => Violation::nextReference(), 'vehicle_id' => $vehicle->id, 'officer_id' => $police->id,
+                'violation_type_id' => $types[2]->id ?? $types[0]->id, 'location' => 'شارع النصر', 'occurred_at' => now()->subDays(6),
+                'status' => 'paid', 'paid_at' => now()->subDays(4),
+            ]);
+        }
+
+        $this->command?->info('تمت إضافة 8 بلاغات ومركبة ومخالفتين.');
+    }
+}

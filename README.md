@@ -1,58 +1,77 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# وظائف مدير النظام + تصميم تفاعلي
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+## التركيب
 
-## About Laravel
+1. **انسخ** محتوى مجلد `traffic-system` فوق مشروعك، ووافق على استبدال الملفات. ما فيش ملفات لازم تنحذف هالمرة.
+2. **نظّف الكاش:**
+   ```
+   php artisan optimize:clear
+   php artisan view:clear
+   ```
+3. **أعد تشغيل** `npm run dev`، لأن `tailwind.config.js` تغيّر (فيه حركات جديدة).
+4. **اختياري، باش تجرب صفحات المدير وفيها بيانات:**
+   ```
+   php artisan db:seed --class=DemoDataSeeder
+   ```
+   يزيد 8 بلاغات بكل الحالات، ومركبة ومخالفتين، وتنبيهات للمدراء. صفحة إرسال البلاغ للمواطن لسه ما تبرمجتش (المرحلة 3)، فبدون الأمر هذا صفحات البلاغات حتكون فاضية.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+ما فيش migrations جديدة.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## وظائف المدير اللي تبرمجت
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| الوظيفة | الصفحة | اللي فيها |
+| --- | --- | --- |
+| **FR-09** | البلاغات `/admin/reports` | تبويبات: جديدة / عندي / محوّلة لشرطي / منتهية / الكل، مع بحث وتصفية بالنوع والمنطقة والحالة. البلاغ اللي فات عليه أكثر من ساعتين بدون استلام يتعلّم بالأحمر |
+| **FR-09** | تفاصيل البلاغ | <br>• استلام البلاغ<br>• «أتصرف فيه بنفسي»: قبول أو رفض مع سبب يوصل للمواطن، ثم إغلاق<br>• «أحوّله لشرطي»: قائمة الشرطة مرتبة، نفس المنطقة أولًا ثم الأقل بلاغات مفتوحة<br>• مسار البلاغ (التسلسل الزمني) وأطرافه، والصور مع تكبير |
+| **FR-13** | البحث `/admin/search` | برقم البلاغ أو المخالفة، أو رقم اللوحة، أو الرقم الوطني، أو اسم المستخدم، مع تصفية بالحالة والتاريخ. **الشرطي عنده نفس الصفحة** على `/police/search`، لكن بدون الحسابات |
+| **FR-14** | سجل الإجراءات `/admin/audit` | للعرض فقط، مع تصفية بالمستخدم والإجراء والنوع والتاريخ. تضغط على أي سطر يفتحلك جدول «قبل / بعد» |
+| **FR-07** | التنبيهات `/notifications` | **لكل المستخدمين**: الكل وغير المقروءة، و«تعليم الكل كمقروء»، والضغط على التنبيه يفتح البلاغ المرتبط بيه |
+| — | لوحة المدير | <br>• ترحيب وتحذير لو فيه بلاغ متأخر<br>• زر «استلام» مباشر من اللوحة<br>• توزيع البلاغات حسب الحالة والنوع<br>• آخر النشاط |
 
-## Learning Laravel
+### ملاحظات لهمام (المرحلة 3)
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- **`Report::nextReference()`:** يطلّع الرقم المرجعي الجاي (`RP-2026-000009`). استخدمه في نموذج البلاغ.
+- **الرسائل الجاهزة:** مدير ثاني يستلم بلاغ مستلم من قبل يطلعله «استلم هذا البلاغ مدير آخر»، بدون صفحة خطأ.
+- **روابط التنبيهات:** لما تزيد `police.reports.show` و`citizen.reports.show` في `routes/web.php`، تنبيهات الشرطي والمواطن تفتح البلاغ تلقائيًا.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### ملاحظات لمهيمن (المرحلة 4)
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+- **`Violation::nextReference()`:** يطلّع رقم المخالفة الجاي (`VL-2026-...`).
 
-## Agentic Development
+## التصميم التفاعلي
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+- **البطاقات:**
+  - بطاقات الأرقام ترتفع شوية لما يمر عليها الماوس، والدائرة اللي وراها تكبر، والأيقونة تدور شوية.
+  - كل بطاقة لونها مختلف.
+  - البطاقات تظهر وحدة ورا وحدة لما تفتح الصفحة.
+- **بطاقة الترحيب:** ملونة أعلى كل لوحة (المدير، والشرطي، والمواطن)، وفيها إشارة مرور وخطوط طريق.
+- **بطاقات البلاغات:**
+  - أيقونة ولون لكل نوع بلاغ.
+  - البطاقة كاملة قابلة للضغط.
+  - شريط أحمر لو البلاغ متأخر.
+- **القوائم:**
+  - في الشريط الجانبي الأيقونة تكبر وتتلوّن، والعنصر يتحرك شوية.
+  - الأزرار تنضغط شوية لما تضغطها.
+- **تقليل الحركة:** لو الجهاز مضبوط على «تقليل الحركة»، الحركات كلها تتوقف.
 
-```bash
-composer require laravel/boost --dev
+## الاختبار
 
-php artisan boost:install
+| الخطوة | المفروض يصير |
+| --- | --- |
+| ادخل `admin@traffic.test` بعد DemoDataSeeder | تحذير أحمر: بلاغ ينتظر من 3 ساعات |
+| اضغط «استلام» على أي بلاغ | يفتح البلاغ مع «استلمت البلاغ» |
+| «حفظ القرار» بدون سبب | «اكتب سبب القرار، لأنه يوصل للمواطن» |
+| اكتب السبب واقبل ← إغلاق | يتقفل البلاغ، ويوصل للمواطن تنبيهين |
+| افتح نفس البلاغ الجديد بحساب `admin2` وانت بـ`admin` في متصفح ثاني، واستلمه من الاثنين | الثاني يطلعله «استلم هذا البلاغ مدير آخر» |
+| حوّل بلاغ لشرطي، وادخل بحسابه ← التنبيهات | «بلاغ محوَّل إليك» |
+| ابحث عن `5-100001` | المركبة ومخالفتين |
+| ادخل كمواطن وافتح `/admin/audit` | صفحة 403 |
+
+## الحفظ في Git
+
 ```
-
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+git checkout -b admin-features
+git add -A
+git commit -m "Admin: reports handling (FR-09), search (FR-13), audit log (FR-14), notifications (FR-07), interactive UI"
+git push -u origin admin-features
+```
