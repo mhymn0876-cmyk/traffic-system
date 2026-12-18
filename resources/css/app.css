@@ -9,3 +9,9 @@
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* الطباعة: بدون حركات ولا ظلال */
+@media print {
+    *, *::before, *::after { animation: none !important; box-shadow: none !important; }
+    @page { margin: 1.5cm; }
+}

@@ -1,7 +1,7 @@
 {{-- الشريط الجانبي
      تابلت (md): ضيّق، أيقونات وتحتها الاسم
      كمبيوتر (lg وفوق): عريض، أيقونة والاسم جنبها --}}
-<aside class="hidden md:flex md:flex-col md:w-24 lg:w-64 shrink-0 bg-slate-900 text-slate-300 sticky top-0 h-screen">
+<aside class="print:hidden hidden md:flex md:flex-col md:w-24 lg:w-64 shrink-0 bg-slate-900 text-slate-300 sticky top-0 h-screen">
     <a href="{{ route('dashboard') }}" class="h-16 shrink-0 flex items-center justify-center lg:justify-start gap-3 px-4 border-b border-white/10">
         <x-application-logo class="w-9 h-9 shrink-0 transition duration-300 hover:scale-110 hover:-rotate-6" />
         <span class="hidden lg:block leading-tight">

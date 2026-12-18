@@ -19,6 +19,7 @@ class Navigation
                 ['admin.dashboard',     'الرئيسية',       'home',           true],
                 ['admin.reports.index', 'البلاغات',       'inbox',          true],
                 ['admin.users.index',   'المستخدمون',     'users',          true],
+                ['admin.stats.index',   'التقارير',       'chart',          false],
                 ['admin.search',        'البحث',          'search',         false],
                 ['admin.audit.index',   'سجل الإجراءات',  'clipboard',      false],
             ],
@@ -49,6 +50,7 @@ class Navigation
 
         // مشترك للجميع
         $items[] = ['notifications.index', 'التنبيهات',     'bell', true];
+        $items[] = ['guide',               'الإرشادات',     'book', false];
         $items[] = ['profile.edit',        'الملف الشخصي', 'user', false];
 
         return array_map(fn (array $i) => [

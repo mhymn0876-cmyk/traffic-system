@@ -2,8 +2,10 @@
 
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
+use App\Http\Controllers\Admin\StatsController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\GuideController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SearchController;
@@ -21,6 +23,9 @@ Route::middleware('auth')->group(function () {
     // FR-04 الملف الشخصي
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+
+    // الإرشادات (لكل المستخدمين، والمحتوى يتغير حسب النوع)
+    Route::get('/guide', GuideController::class)->name('guide');
 
     // FR-07 التنبيهات (لكل المستخدمين)
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
@@ -74,6 +79,10 @@ Route::middleware(['auth', 'type:admin'])->prefix('admin')->name('admin.')->grou
 
     // FR-13 البحث
     Route::get('/search', SearchController::class)->name('search');
+
+    // التقارير والإحصائيات
+    Route::get('/stats', [StatsController::class, 'index'])->name('stats.index');
+    Route::get('/stats/export', [StatsController::class, 'export'])->name('stats.export');
 
     // FR-14 سجل الإجراءات (عرض فقط)
     Route::get('/audit', [AuditLogController::class, 'index'])->name('audit.index');

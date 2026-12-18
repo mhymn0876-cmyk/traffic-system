@@ -109,6 +109,7 @@ class DemoDataSeeder extends Seeder
         ]);
 
         $types = ViolationType::orderBy('id')->get();
+
         if ($types->isNotEmpty()) {
             Violation::create([
                 'reference_no' => Violation::nextReference(), 'vehicle_id' => $vehicle->id, 'officer_id' => $police->id,
@@ -121,6 +122,67 @@ class DemoDataSeeder extends Seeder
             ]);
         }
 
-        $this->command?->info('تمت إضافة 8 بلاغات ومركبة ومخالفتين.');
+        $this->history($citizen, [$admin, $admin2], User::where('type', 'police')->get(), $types);
+
+        $this->command?->info('تمت إضافة البيانات التجريبية: بلاغات ومخالفات آخر 60 يوم.');
+    }
+
+    // بيانات قديمة موزعة على آخر 60 يوم باش صفحة «التقارير» يكون فيها شي يتعرض
+    private function history(User $citizen, array $admins, $police, $types): void
+    {
+        mt_srand(2026);
+        $reportTypes = array_keys(config('traffic.report_types'));
+        $areas = config('traffic.areas');
+        $final = ['accepted', 'rejected', 'closed', 'closed', 'closed', 'forwarded'];
+
+        for ($i = 0; $i < 45; $i++) {
+            $created = now()->subDays(mt_rand(3, 60))->setTime(mt_rand(7, 22), mt_rand(0, 59));
+            $status  = $final[array_rand($final)];
+            $handler = $admins[array_rand($admins)];
+            $officer = $status === 'forwarded' || ($status === 'closed' && mt_rand(0, 2) === 0) ? $police->random() : null;
+            $takeAt  = $created->copy()->addMinutes(mt_rand(10, 240));
+
+            $report = Report::create([
+                'reference_no' => Report::nextReference(), 'reporter_id' => $citizen->id,
+                'handled_by' => $handler->id, 'assigned_officer_id' => $officer?->id,
+                'type' => $reportTypes[array_rand($reportTypes)], 'area' => $areas[array_rand($areas)],
+                'location' => 'موقع تجريبي '.($i + 1), 'description' => 'بلاغ تجريبي قديم للإحصائيات.',
+                'occurred_at' => $created->copy()->subMinutes(20), 'status' => $status,
+                'decision_note' => in_array($status, ['accepted', 'rejected', 'closed']) ? 'قرار تجريبي.' : null,
+            ]);
+            $report->forceFill(['created_at' => $created, 'updated_at' => $takeAt])->saveQuietly();
+
+            $rows = [['new', null, $created], ['under_review', 'new', $takeAt]];
+            if ($officer) $rows[] = ['forwarded', 'under_review', $takeAt->copy()->addMinutes(15)];
+            if ($status === 'closed') $rows[] = ['closed', $officer ? 'forwarded' : 'under_review', $takeAt->copy()->addHours(mt_rand(2, 72))];
+            if (in_array($status, ['accepted', 'rejected'])) $rows[] = [$status, 'under_review', $takeAt->copy()->addHours(mt_rand(1, 24))];
+
+            foreach ($rows as [$new, $old, $at]) {
+                DB::table('report_status_history')->insert(['report_id' => $report->id, 'old_status' => $old, 'new_status' => $new, 'note' => null, 'created_at' => $at]);
+            }
+        }
+
+        if ($types->isEmpty() || $police->isEmpty()) {
+            return;
+        }
+
+        $vehicles = collect(range(2, 7))->map(fn ($n) => Vehicle::firstOrCreate(['plate_number' => '5-20000'.$n], [
+            'owner_national_id' => '11990000000'.min($n, 5), 'make' => ['تويوتا', 'هيونداي', 'كيا', 'نيسان'][$n % 4],
+            'model' => ['كورولا', 'النترا', 'سبورتاج', 'صني'][$n % 4], 'color' => 'أسود', 'manufacture_year' => 2015 + $n, 'synced_at' => now(),
+        ]));
+
+        for ($i = 0; $i < 35; $i++) {
+            $created = now()->subDays(mt_rand(0, 60))->setTime(mt_rand(7, 22), mt_rand(0, 59));
+            $old     = $created->lt(now()->subDays(config('traffic.violation_payment_days')));
+            $status  = $old ? (mt_rand(0, 3) ? 'paid' : 'expired') : 'registered';
+
+            $v = Violation::create([
+                'reference_no' => Violation::nextReference(), 'vehicle_id' => $vehicles->random()->id,
+                'officer_id' => $police->random()->id, 'violation_type_id' => $types->random()->id,
+                'location' => 'طريق تجريبي', 'occurred_at' => $created, 'status' => $status,
+                'paid_at' => $status === 'paid' ? $created->copy()->addDays(mt_rand(0, 2)) : null,
+            ]);
+            $v->forceFill(['created_at' => $created, 'updated_at' => $created, 'due_date' => $created->copy()->addDays(config('traffic.violation_payment_days'))])->saveQuietly();
+        }
     }
 }

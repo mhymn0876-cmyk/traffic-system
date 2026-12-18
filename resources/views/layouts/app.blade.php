@@ -18,7 +18,7 @@
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="font-sans antialiased bg-slate-100 text-slate-800">
+    <body class="font-sans antialiased bg-slate-100 text-slate-800 print:bg-white">
         <div class="min-h-screen md:flex">
 
             {{-- الشريط الجانبي: من التابلت وفوق --}}
@@ -26,7 +26,7 @@
 
             <div class="flex-1 min-w-0 flex flex-col">
                 {{-- الشريط العلوي --}}
-                <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+                <header class="print:hidden sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
                     <div class="h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
                         <div class="flex items-center gap-3 min-w-0">
                             <a href="{{ route('dashboard') }}" class="md:hidden shrink-0" aria-label="الرئيسية">
@@ -58,7 +58,7 @@
                 </header>
 
                 {{-- المحتوى: مسافة تحت على الجوال عشان الشريط السفلي ما يغطيش --}}
-                <main class="flex-1 px-4 sm:px-6 lg:px-8 py-6 pb-28 md:pb-10">
+                <main class="flex-1 px-4 sm:px-6 lg:px-8 py-6 pb-28 md:pb-10 print:p-0">
                     <div class="max-w-7xl mx-auto space-y-4">
                         @if (session('success'))
                             <x-alert type="success">{{ session('success') }}</x-alert>

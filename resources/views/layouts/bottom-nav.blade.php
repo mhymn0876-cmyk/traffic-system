@@ -1,7 +1,7 @@
 {{-- الشريط السفلي للجوال: 4 مميزات أساسية + زر «المزيد» يفتح كل المميزات --}}
 @php $primary = array_slice(array_values(array_filter($nav, fn ($i) => $i['primary'])), 0, 4); @endphp
 
-<div x-data="{ more: false }" @keydown.escape.window="more = false" class="md:hidden">
+<div x-data="{ more: false }" @keydown.escape.window="more = false" class="md:hidden print:hidden">
     <nav class="fixed inset-x-0 bottom-0 z-40 bg-white border-t border-slate-200 shadow-[0_-4px_12px_rgba(0,0,0,0.04)] pb-[env(safe-area-inset-bottom)]" aria-label="القائمة السفلية">
         <div class="grid grid-cols-5">
             @foreach ($primary as $item)
