@@ -7,7 +7,7 @@
         <x-tabs route="police.violations.index" :current="$tab" :counts="$counts" alert="expired"
                 :params="array_filter(['q' => request('q'), 'mine' => $mine ? 1 : null])"
                 :tabs="collect($tabs)->map(fn ($l, $k) => [$l, $icons[$k]])->all()" />
-        <a href="{{ route('police.violations.create') }}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white shadow hover:bg-amber-500 hover:text-slate-900 active:scale-95 transition">
+        <a href="{{ route('police.vehicles.index') }}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white shadow hover:bg-amber-500 hover:text-slate-900 active:scale-95 transition">
             <x-icon name="pencil" class="w-5 h-5" /> تحرير مخالفة
         </a>
     </div>
@@ -36,7 +36,7 @@
                 <a href="{{ route('police.violations.show', $v) }}" class="group flex flex-col sm:flex-row sm:items-center gap-3 px-4 sm:px-6 py-4 transition hover:bg-slate-50">
                     <div class="flex items-center gap-3 sm:w-56 shrink-0">
                         <x-plate :number="$v->vehicle?->plate_number" class="group-hover:border-amber-500" />
-                        @if ($v->impoundment?->status === 'active')
+                        @if ($v->vehicle?->activeImpoundment)
                             <span title="المركبة محجوزة" class="flex w-7 h-7 items-center justify-center rounded-full bg-red-100 text-red-600"><x-icon name="lock" class="w-4 h-4" /></span>
                         @endif
                     </div>

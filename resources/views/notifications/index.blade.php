@@ -6,7 +6,10 @@
             'report_new' => ['inbox', 'bg-blue-50 text-blue-600'], 'report_forwarded' => ['send', 'bg-purple-50 text-purple-600'],
             'report_status_changed' => ['document', 'bg-amber-50 text-amber-600'], 'report_unhandled' => ['clock', 'bg-red-50 text-red-600'],
             'violation_created' => ['warning', 'bg-amber-50 text-amber-600'], 'violation_expired' => ['lock', 'bg-red-50 text-red-600'],
-            'license_expiring' => ['id', 'bg-red-50 text-red-600'],
+            'license_expiring' => ['id', 'bg-red-50 text-red-600'], 'document_expiring' => ['document', 'bg-amber-50 text-amber-600'],
+            'vehicle_impounded' => ['lock', 'bg-red-50 text-red-600'], 'vehicle_released' => ['check', 'bg-emerald-50 text-emerald-600'],
+            'violation_paid' => ['check', 'bg-emerald-50 text-emerald-600'], 'violation_cancelled' => ['x-circle', 'bg-slate-100 text-slate-600'],
+            'identity_linked' => ['id', 'bg-blue-50 text-blue-600'],
         ];
     @endphp
 

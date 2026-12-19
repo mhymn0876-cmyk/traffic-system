@@ -7,8 +7,13 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\ViolationController as AdminViolationController;
 use App\Http\Controllers\Police\ImpoundmentController;
 use App\Http\Controllers\Police\ReportController as PoliceReportController;
+use App\Http\Controllers\Police\VehicleController as PoliceVehicleController;
 use App\Http\Controllers\Police\ViolationController as PoliceViolationController;
+use App\Http\Controllers\Citizen\IdentityController;
+use App\Http\Controllers\Citizen\ReportController as CitizenReportController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Driver\VehicleController as DriverVehicleController;
+use App\Http\Controllers\Driver\ViolationController as DriverViolationController;
 use App\Http\Controllers\GuideController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
@@ -41,14 +46,25 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'type:citizen'])->prefix('citizen')->name('citizen.')->group(function () {
     Route::get('/', [DashboardController::class, 'citizen'])->name('dashboard');
 
-    // FR-05 ربط الهوية (مهيمن - المرحلة 2): citizen.identity.create / citizen.identity.store
-    // FR-08 البلاغات (همام - المرحلة 3):    citizen.reports.index / create / store / show
+    // FR-05 ربط الهوية
+    Route::get('/identity', [IdentityController::class, 'create'])->name('identity.create');
+    Route::post('/identity', [IdentityController::class, 'store'])->name('identity.store');
+
+    // FR-08 البلاغات
+    Route::get('/reports', [CitizenReportController::class, 'index'])->name('reports.index');
+    Route::get('/reports/create', [CitizenReportController::class, 'create'])->name('reports.create');
+    Route::post('/reports', [CitizenReportController::class, 'store'])->name('reports.store');
+    Route::get('/reports/{report}', [CitizenReportController::class, 'show'])->name('reports.show');
 });
 
 // ===== السائق (مواطن ربط هويته) =====
 Route::middleware(['auth', 'type:driver'])->prefix('driver')->name('driver.')->group(function () {
-    // FR-06 الرخصة والمركبات (مهيمن - المرحلة 2): driver.vehicles.index
-    // FR-11 المخالفات (مهيمن - المرحلة 4):         driver.violations.index / show
+    // FR-06 الرخصة والمركبات
+    Route::get('/vehicles', [DriverVehicleController::class, 'index'])->name('vehicles.index');
+
+    // FR-11 المخالفات
+    Route::get('/violations', [DriverViolationController::class, 'index'])->name('violations.index');
+    Route::get('/violations/{violation}', [DriverViolationController::class, 'show'])->name('violations.show');
 });
 
 // ===== الشرطي =====
@@ -60,6 +76,9 @@ Route::middleware(['auth', 'type:police'])->prefix('police')->name('police.')->g
     Route::get('/reports/{report}', [PoliceReportController::class, 'show'])->name('reports.show');
     Route::post('/reports/{report}/decide', [PoliceReportController::class, 'decide'])->name('reports.decide');
     Route::post('/reports/{report}/close', [PoliceReportController::class, 'close'])->name('reports.close');
+
+    // FR-15 الاستعلام عن المركبة والسائق (ومنها تحرير المخالفة والحجز)
+    Route::get('/vehicles', [PoliceVehicleController::class, 'index'])->name('vehicles.index');
 
     // FR-10 تحرير المخالفة، وFR-12 السداد
     Route::get('/violations', [PoliceViolationController::class, 'index'])->name('violations.index');

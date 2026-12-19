@@ -4,11 +4,11 @@
     <x-hero tone="indigo" :title="$officer->rank.' '.Auth::user()->name" :subtitle="'مركز '.$officer->station.' · الرقم العسكري '.$officer->badge_number">
         <x-slot name="actions">
             {{-- بحث سريع باللوحة يفتح تحرير المخالفة مباشرة --}}
-            <form method="GET" action="{{ route('police.violations.create') }}" class="flex w-full sm:w-auto gap-2">
+            <form method="GET" action="{{ route('police.vehicles.index') }}" class="flex w-full sm:w-auto gap-2">
                 <input name="plate" dir="ltr" placeholder="رقم اللوحة" required
                        class="w-full sm:w-40 rounded-xl border-0 bg-white/95 py-2.5 text-center font-mono font-bold tracking-wider text-slate-900 focus:ring-4 focus:ring-amber-400/50">
                 <button class="inline-flex items-center gap-2 whitespace-nowrap rounded-xl bg-amber-400 px-4 py-2.5 text-sm font-bold text-slate-900 shadow hover:bg-amber-300 active:scale-[.98] transition">
-                    <x-icon name="pencil" class="w-5 h-5" /> تحرير مخالفة
+                    <x-icon name="search" class="w-5 h-5" /> استعلام
                 </button>
             </form>
         </x-slot>
@@ -42,7 +42,7 @@
         <x-card title="مطلوبة للحجز" icon="lock" :padded="false">
             <x-slot name="actions"><a href="{{ route('police.impoundments.index') }}" class="text-sm font-semibold text-slate-600 hover:text-slate-900">صفحة الحجز</a></x-slot>
             @forelse ($required as $vh)
-                <a href="{{ route('police.impoundments.index') }}" class="group flex items-center gap-3 px-4 sm:px-6 py-3.5 border-b border-slate-100 last:border-0 hover:bg-red-50/50 transition">
+                <a href="{{ route('police.vehicles.index', ['plate' => $vh->plate_number]) }}" class="group flex items-center gap-3 px-4 sm:px-6 py-3.5 border-b border-slate-100 last:border-0 hover:bg-red-50/50 transition">
                     <x-plate :number="$vh->plate_number" size="sm" class="group-hover:border-red-500" />
                     <span class="min-w-0 flex-1 text-sm truncate">{{ $vh->make }} {{ $vh->model }}</span>
                     <x-badge color="red">{{ $vh->expired_count }} مخالفة منتهية</x-badge>
@@ -63,7 +63,7 @@
             </a>
         @empty
             <x-empty-state icon="pencil" title="لم تحرر أي مخالفة بعد">
-                <a href="{{ route('police.violations.create') }}" class="mt-3 inline-flex rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700">حرّر أول مخالفة</a>
+                <a href="{{ route('police.vehicles.index') }}" class="mt-3 inline-flex rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700">حرّر أول مخالفة</a>
             </x-empty-state>
         @endforelse
     </x-card>

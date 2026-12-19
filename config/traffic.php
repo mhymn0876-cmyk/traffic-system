@@ -47,6 +47,14 @@ return [
         'closed'       => 'مغلق',
     ],
 
+    // نوع المخالفة المقترح لكل ورقة منتهية (أسماء من جدول violation_types)
+    'document_violation_types' => [
+        'registration_expiry' => 'انتهاء رخصة المركبة',
+        'inspection_expiry'   => 'انتهاء الفحص الفني',
+        'insurance_expiry'    => 'انتهاء التأمين',
+        'road_tax_expiry'     => 'انتهاء الدمغة',
+    ],
+
     // مدة سداد المخالفة قبل انتهاء مدتها وحجز المركبة (بالأيام) — FR-12
     'violation_payment_days' => 3,
 

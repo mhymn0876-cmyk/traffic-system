@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Violation extends Model
 {
 
-    protected $fillable = ['reference_no', 'vehicle_id', 'officer_id', 'violation_type_id',
+    protected $fillable = ['reference_no', 'vehicle_id', 'officer_id', 'driver_license_number', 'violation_type_id',
                            'location', 'occurred_at', 'details', 'due_date', 'status', 'paid_at'];
 
     protected $casts = ['occurred_at' => 'datetime', 'due_date' => 'datetime', 'paid_at' => 'datetime'];
@@ -32,7 +32,6 @@ class Violation extends Model
     public function vehicle()     { return $this->belongsTo(Vehicle::class); }
     public function officer()     { return $this->belongsTo(PoliceOfficer::class, 'officer_id', 'user_id'); }
     public function type()        { return $this->belongsTo(ViolationType::class, 'violation_type_id'); }
-    public function impoundment() { return $this->hasOne(Impoundment::class); }
 
     // السائق = مالك المركبة (قد يكون فارغًا إذا لم يسجل بعد)
     public function driver(): ?Driver { return $this->vehicle?->owner; }

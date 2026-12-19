@@ -53,8 +53,13 @@ class NotificationController extends Controller
         $route = match ($n->related_type) {
             'report'    => match ($user->type) { 'admin' => 'admin.reports.show', 'police' => 'police.reports.show', default => 'citizen.reports.show' },
             'violation' => match ($user->type) { 'admin' => 'admin.violations.show', 'police' => 'police.violations.show', default => 'driver.violations.show' },
+            'vehicle'   => match ($user->type) { 'police' => null, 'admin' => null, default => 'driver.vehicles.index' },
             default     => null,
         };
+
+        if ($route === 'driver.vehicles.index') {
+            return Route::has($route) && $user->isDriver() ? route($route) : null;
+        }
 
         return ($route && $n->related_id && Route::has($route)) ? route($route, $n->related_id) : null;
     }

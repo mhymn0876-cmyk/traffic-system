@@ -16,7 +16,7 @@ class ViolationController extends Controller
 {
     public function show(Violation $violation): View
     {
-        $violation->load(['vehicle.owner.user', 'type', 'officer.user', 'impoundment']);
+        $violation->load(['vehicle.owner.user', 'vehicle.activeImpoundment', 'type', 'officer.user']);
         $logs = AuditLog::with('user')->where('entity_type', 'Violation')->where('entity_id', $violation->id)->latest('created_at')->get();
 
         return view('violations.show', compact('violation', 'logs'));
@@ -33,11 +33,6 @@ class ViolationController extends Controller
         DB::transaction(function () use ($violation, $data) {
             $old = $violation->status;
             $violation->update(['status' => 'cancelled']);
-
-            // لو المركبة محجوزة بسببها، تتفرج تلقائيًا
-            if ($violation->impoundment?->status === 'active') {
-                $violation->impoundment->update(['status' => 'released', 'released_at' => now()]);
-            }
 
             AuditLog::record('violation_cancelled', $violation, ['status' => $old], ['status' => 'cancelled', 'reason' => $data['reason']]);
 

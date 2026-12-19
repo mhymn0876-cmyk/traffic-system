@@ -26,7 +26,7 @@ class Navigation
             'police' => [
                 ['police.dashboard',          'الرئيسية',          'home',     true],
                 ['police.reports.index',      'البلاغات المحالة', 'inbox',    true, 'البلاغات'],
-                ['police.violations.create',  'تحرير مخالفة',      'pencil',   true, 'مخالفة'],
+                ['police.vehicles.index',     'الاستعلام عن مركبة', 'truck',   true, 'استعلام'],
                 ['police.violations.index',   'المخالفات',         'warning',  false],
                 ['police.impoundments.index', 'الحجز',             'lock',     false],
                 ['police.search',             'البحث',             'search',   false],

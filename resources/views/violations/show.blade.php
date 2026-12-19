@@ -2,20 +2,21 @@
 <x-app-layout>
     @php
         $isAdmin = Auth::user()->isAdmin();
+        $isDriver = Auth::user()->isCitizen();
         $L = \App\Support\Labels::class;
         $open = in_array($violation->status, ['registered', 'expired'], true);
-        $imp = $violation->impoundment;
-        // الحجز على المركبة: نعرض الحجز الحالي للمركبة حتى لو كان بسبب مخالفة أخرى
-        $activeImp = $violation->vehicle?->impoundments()->where('impoundments.status', 'active')->first();
-        $imp = $activeImp ?? $imp;
-        $vehicleDue = $violation->vehicle?->violations()->whereIn('status', ['registered', 'expired'])->count() ?? 0;
+        $imp = $violation->vehicle?->activeImpoundment;
         $total = $violation->occurred_at->diffInMinutes($violation->due_date) ?: 1;
         $left = max(0, now()->diffInMinutes($violation->due_date, false));
         $pct = $violation->status === 'registered' ? round($left / $total * 100) : 0;
     @endphp
 
     <x-slot name="header">
-        @unless ($isAdmin)<a href="{{ route('police.violations.index') }}" class="text-slate-400 hover:text-slate-600">المخالفات</a><span class="text-slate-300 mx-1">/</span>@endunless
+        @if ($isDriver)
+            <a href="{{ route('driver.violations.index') }}" class="text-slate-400 hover:text-slate-600">مخالفاتي</a><span class="text-slate-300 mx-1">/</span>
+        @elseif (! $isAdmin)
+            <a href="{{ route('police.violations.index') }}" class="text-slate-400 hover:text-slate-600">المخالفات</a><span class="text-slate-300 mx-1">/</span>
+        @endif
         <span dir="ltr">{{ $violation->reference_no }}</span>
     </x-slot>
 
@@ -56,6 +57,7 @@
                         ['map', 'المكان', $violation->location],
                         ['clock', 'وقت المخالفة', $violation->occurred_at->format('Y-m-d H:i')],
                         ['shield', 'الشرطي المحرر', $violation->officer?->user?->name.' · '.$violation->officer?->badge_number],
+                        ['id', 'رخصة السائق', $violation->driver_license_number ?? 'غير مسجلة'],
                         ['check', 'السداد', $violation->paid_at ? $violation->paid_at->format('Y-m-d H:i') : 'لم يتم بعد'],
                     ] as [$icon, $label, $value])
                         <div class="flex items-start gap-3 rounded-xl bg-slate-50 p-3 transition hover:bg-slate-100">
@@ -74,7 +76,17 @@
 
         <div class="space-y-4 lg:col-start-3 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-20">
             <x-card title="الإجراء" icon="hand">
-                @if (! $isAdmin && $open)
+                @if ($isDriver && $open)
+                    <div class="space-y-3 text-sm text-slate-700">
+                        <p class="font-semibold">طريقة السداد:</p>
+                        <ol class="list-decimal ps-5 space-y-1.5">
+                            <li>توجّه إلى أقرب مكتب مرور.</li>
+                            <li>قدّم رقم المخالفة <b dir="ltr">{{ $violation->reference_no }}</b> أو رقم اللوحة.</li>
+                            <li>ادفع الغرامة: <b>{{ number_format($violation->type?->fine_amount) }} دينار</b>.</li>
+                        </ol>
+                        <p class="rounded-xl bg-amber-50 p-3 text-xs text-amber-900 ring-1 ring-amber-200">بعد تسجيل السداد يصلك تنبيه وتتغير حالة المخالفة إلى «مسددة».</p>
+                    </div>
+                @elseif (! $isAdmin && $open)
                     <p class="text-sm text-slate-600 mb-3">يتم السداد في مكتب المرور. بعد دفع المالك للغرامة، سجّل السداد هنا.</p>
                     <form method="POST" action="{{ route('police.violations.pay', $violation) }}" onsubmit="return confirm('تأكيد تسجيل سداد {{ number_format($violation->type?->fine_amount) }} دينار؟')">
                         @csrf
@@ -101,19 +113,16 @@
                 @endif
 
                 @if ($imp)
-                    <div class="mt-4 rounded-xl p-4 text-sm ring-1 {{ $imp->status === 'active' ? 'bg-red-50 text-red-800 ring-red-200' : 'bg-slate-50 text-slate-700 ring-slate-200' }}">
-                        <div class="flex items-center gap-2 font-bold"><x-icon name="lock" class="w-5 h-5" /> {{ $imp->status === 'active' ? 'المركبة محجوزة' : 'تم الإفراج عن المركبة' }}</div>
-                        <p class="mt-1">{{ $imp->location }} · من {{ $imp->impounded_at->format('Y-m-d') }}@if ($imp->released_at) إلى {{ $imp->released_at->format('Y-m-d') }}@endif</p>
-                        @if (! $isAdmin && $imp->status === 'active' && $vehicleDue === 0)
-                            <form method="POST" action="{{ route('police.impoundments.release', $imp) }}" class="mt-3">
-                                @csrf
-                                <button class="w-full rounded-lg bg-white px-4 py-2 font-bold text-red-700 ring-1 ring-red-300 hover:bg-red-100 active:scale-[.98] transition">الإفراج عن المركبة</button>
-                            </form>
+                    <div class="mt-4 rounded-xl bg-red-50 p-4 text-sm text-red-800 ring-1 ring-red-200">
+                        <div class="flex items-center gap-2 font-bold"><x-icon name="lock" class="w-5 h-5" /> المركبة محجوزة</div>
+                        <p class="mt-1">{{ $imp->reasonLabel() }} · {{ $imp->location }} · منذ {{ $imp->impounded_at->format('Y-m-d') }}</p>
+                        @if (! $isAdmin && ! $isDriver)
+                            <a href="{{ route('police.vehicles.index', ['plate' => $violation->vehicle->plate_number]) }}" class="mt-3 block rounded-lg bg-white px-4 py-2 text-center font-bold text-red-700 ring-1 ring-red-300 hover:bg-red-100 transition">فتح ملف المركبة</a>
                         @endif
                     </div>
-                @elseif (! $isAdmin && $violation->status === 'expired' && ! $activeImp)
-                    <a href="{{ route('police.impoundments.index') }}" class="mt-4 flex items-center gap-2 rounded-xl bg-red-50 p-4 text-sm font-semibold text-red-800 ring-1 ring-red-200 hover:bg-red-100 transition">
-                        <x-icon name="lock" class="w-5 h-5" /> المركبة مطلوبة للحجز. سجّل الحجز من صفحة «الحجز».
+                @elseif (! $isAdmin && ! $isDriver && $violation->status === 'expired')
+                    <a href="{{ route('police.vehicles.index', ['plate' => $violation->vehicle->plate_number]) }}" class="mt-4 flex items-center gap-2 rounded-xl bg-red-50 p-4 text-sm font-semibold text-red-800 ring-1 ring-red-200 hover:bg-red-100 transition">
+                        <x-icon name="lock" class="w-5 h-5" /> المركبة مطلوبة للحجز. افتح ملف المركبة لتسجيل الحجز.
                     </a>
                 @endif
             </x-card>
@@ -129,6 +138,7 @@
         </div>
 
         <div class="lg:col-span-2 lg:row-start-2">
+            @unless ($isDriver)
             <x-card title="سجل المخالفة" icon="clipboard">
                 <ol class="relative ms-3 border-s-2 border-slate-100 space-y-4">
                     @foreach ($logs as $log)
@@ -144,6 +154,7 @@
                     @endif
                 </ol>
             </x-card>
+            @endunless
         </div>
     </div>
 </x-app-layout>

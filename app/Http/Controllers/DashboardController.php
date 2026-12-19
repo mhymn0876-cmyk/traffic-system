@@ -104,6 +104,6 @@ class DashboardController extends Controller
     private function requiredVehicles()
     {
         return \App\Models\Vehicle::whereHas('violations', fn ($q) => $q->where('status', 'expired'))
-            ->whereDoesntHave('impoundments', fn ($q) => $q->where('impoundments.status', 'active'));
+            ->whereDoesntHave('impoundments', fn ($q) => $q->where('status', 'active'));
     }
 }

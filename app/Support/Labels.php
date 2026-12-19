@@ -42,6 +42,7 @@ class Labels
         'user_deactivated'       => 'إيقاف حساب',
         'profile_updated'        => 'تعديل الملف الشخصي',
         'password_changed'       => 'تغيير كلمة المرور',
+        'report_created'         => 'إرسال بلاغ',
         'report_under_review'    => 'استلام بلاغ',
         'report_forwarded'       => 'إحالة بلاغ إلى شرطي',
         'report_accepted'        => 'قبول بلاغ',
@@ -53,7 +54,7 @@ class Labels
         'violation_expired'      => 'انتهاء مدة مخالفة',
         'vehicle_impounded'      => 'حجز مركبة',
         'vehicle_released'       => 'الإفراج عن مركبة',
-        'identity_linked'        => 'ربط هوية',
+        'identity_linked'        => 'ربط الهوية',
     ];
 
     public const AUDIT_ENTITIES = [
@@ -65,9 +66,9 @@ class Labels
     public const FIELDS = [
         'name' => 'الاسم', 'email' => 'البريد', 'phone' => 'الهاتف', 'city' => 'المدينة', 'type' => 'النوع',
         'is_active' => 'مفعّل', 'password' => 'كلمة المرور', 'badge_number' => 'الرقم العسكري', 'rank' => 'الرتبة',
-        'station' => 'المركز', 'employee_number' => 'الرقم الوظيفي', 'status' => 'الحالة', 'handled_by' => 'المدير',
+        'national_id' => 'الرقم الوطني', 'license_number' => 'رقم الرخصة', 'station' => 'المركز', 'employee_number' => 'الرقم الوظيفي', 'status' => 'الحالة', 'handled_by' => 'المدير',
         'assigned_officer_id' => 'الشرطي', 'decision_note' => 'سبب القرار', 'reason' => 'السبب',
-        'plate_number' => 'اللوحة', 'location' => 'المكان', 'fine' => 'الغرامة', 'reference_no' => 'الرقم المرجعي',
+        'plate_number' => 'اللوحة', 'driver_license_number' => 'رخصة السائق', 'released_to' => 'المستلم', 'location' => 'المكان', 'fine' => 'الغرامة', 'reference_no' => 'الرقم المرجعي',
     ];
 
     public static function reportStatus(string $status): string
@@ -93,6 +94,7 @@ class Labels
             is_bool($value)                        => $value ? 'نعم' : 'لا',
             in_array($field, ['handled_by', 'assigned_officer_id', 'user_id'], true)
                                                    => \App\Models\User::find($value)?->name ?? "#{$value}",
+            $field === 'reason'                    => \App\Models\Impoundment::REASONS[$value] ?? (string) $value,
             $field === 'status'                    => config('traffic.report_statuses')[$value] ?? self::VIOLATION_STATUSES[$value] ?? (string) $value,
             $field === 'type'                      => self::USER_TYPES[$value] ?? config('traffic.report_types')[$value] ?? (string) $value,
             is_array($value)                       => json_encode($value, JSON_UNESCAPED_UNICODE),

@@ -37,6 +37,22 @@ class RegistryClient
         return $response->successful() ? $response->json() : [];
     }
 
+    // رخصة القيادة لشخص برقمه الوطني (السائق هو المالك). null لو ما عندهش رخصة
+    public function licenseOf(string $nationalId): ?array
+    {
+        $response = $this->send(fn ($http) => $http->get('/persons/'.rawurlencode($nationalId).'/license'));
+
+        return $response->successful() ? $response->json() : null;
+    }
+
+    // رخصة القيادة برقمها مع اسم صاحبها (السائق شخص آخر). null لو الرقم غير موجود
+    public function license(string $number): ?array
+    {
+        $response = $this->send(fn ($http) => $http->get('/licenses/'.rawurlencode($number)));
+
+        return $response->successful() ? $response->json() : null;
+    }
+
     private function send(callable $request)
     {
         $http = Http::baseUrl(rtrim(config('services.registry.url'), '/').'/api')

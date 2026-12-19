@@ -186,17 +186,27 @@ class DemoDataSeeder extends Seeder
             $v->forceFill(['created_at' => $created, 'updated_at' => $created, 'due_date' => $created->copy()->addDays(config('traffic.violation_payment_days'))])->saveQuietly();
         }
 
-        // حجز: مركبة محجوزة الآن، ومركبة اتسددت مخالفتها واتفرج عنها
-        $expired = Violation::where('status', 'expired')->orderBy('due_date')->take(2)->get();
-        if ($expired->count() === 2) {
+        // حجز: مركبة محجوزة الآن بسبب مخالفة منتهية، ومركبة سُددت مخالفتها وأُفرج عنها، ومركبة محجوزة بسبب رخصة منتهية
+        $expired = Violation::where('status', 'expired')->orderBy('due_date')->get()->unique('vehicle_id')->values();
+        if ($expired->count() >= 2) {
             Impoundment::create([
-                'violation_id' => $expired[0]->id, 'impounded_at' => $expired[0]->due_date->copy()->addDay(),
+                'vehicle_id' => $expired[0]->vehicle_id, 'reason' => 'unpaid_violation', 'impounded_at' => $expired[0]->due_date->copy()->addDay(),
                 'location' => 'حظيرة مرور طرابلس', 'status' => 'active',
             ]);
-            $expired[1]->update(['status' => 'paid', 'paid_at' => $expired[1]->due_date->copy()->addDays(3)]);
+            Violation::where('vehicle_id', $expired[1]->vehicle_id)->whereIn('status', ['registered', 'expired'])
+                ->update(['status' => 'paid', 'paid_at' => $expired[1]->due_date->copy()->addDays(3)]);
             Impoundment::create([
-                'violation_id' => $expired[1]->id, 'impounded_at' => $expired[1]->due_date->copy()->addDay(),
+                'vehicle_id' => $expired[1]->vehicle_id, 'reason' => 'unpaid_violation', 'impounded_at' => $expired[1]->due_date->copy()->addDay(),
                 'location' => 'حظيرة مرور تاجوراء', 'status' => 'released', 'released_at' => $expired[1]->due_date->copy()->addDays(3),
+            ]);
+        }
+
+        $licenseCase = Vehicle::where('plate_number', 'like', '5-2000%')->get()->first(fn ($v) => ! $v->isImpounded());
+        if ($licenseCase) {
+            Impoundment::create([
+                'vehicle_id' => $licenseCase->id, 'reason' => 'expired_license', 'driver_license_number' => 'LY-100003',
+                'impounded_at' => now()->subHours(5), 'location' => 'حظيرة مرور جنزور', 'status' => 'active',
+                'note' => 'أوقف السائق عند نقطة تفتيش ورخصته منتهية.',
             ]);
         }
     }
