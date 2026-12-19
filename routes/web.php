@@ -4,6 +4,10 @@ use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Admin\StatsController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\ViolationController as AdminViolationController;
+use App\Http\Controllers\Police\ImpoundmentController;
+use App\Http\Controllers\Police\ReportController as PoliceReportController;
+use App\Http\Controllers\Police\ViolationController as PoliceViolationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GuideController;
 use App\Http\Controllers\NotificationController;
@@ -51,8 +55,23 @@ Route::middleware(['auth', 'type:driver'])->prefix('driver')->name('driver.')->g
 Route::middleware(['auth', 'type:police'])->prefix('police')->name('police.')->group(function () {
     Route::get('/', [DashboardController::class, 'police'])->name('dashboard');
 
-    // FR-09 البلاغات المحوّلة (همام - المرحلة 3):      police.reports.index / show
-    // FR-10، 12 المخالفات والحجز (مهيمن - المرحلة 4): police.violations.index / create / store، police.impoundments.index
+    // FR-09 البلاغات المحوّلة للشرطي
+    Route::get('/reports', [PoliceReportController::class, 'index'])->name('reports.index');
+    Route::get('/reports/{report}', [PoliceReportController::class, 'show'])->name('reports.show');
+    Route::post('/reports/{report}/decide', [PoliceReportController::class, 'decide'])->name('reports.decide');
+    Route::post('/reports/{report}/close', [PoliceReportController::class, 'close'])->name('reports.close');
+
+    // FR-10 تحرير المخالفة، وFR-12 السداد
+    Route::get('/violations', [PoliceViolationController::class, 'index'])->name('violations.index');
+    Route::get('/violations/create', [PoliceViolationController::class, 'create'])->name('violations.create');
+    Route::post('/violations', [PoliceViolationController::class, 'store'])->name('violations.store');
+    Route::get('/violations/{violation}', [PoliceViolationController::class, 'show'])->name('violations.show');
+    Route::post('/violations/{violation}/pay', [PoliceViolationController::class, 'pay'])->name('violations.pay');
+
+    // FR-12 الحجز والإفراج
+    Route::get('/impoundments', [ImpoundmentController::class, 'index'])->name('impoundments.index');
+    Route::post('/vehicles/{vehicle}/impound', [ImpoundmentController::class, 'store'])->name('impoundments.store');
+    Route::post('/impoundments/{impoundment}/release', [ImpoundmentController::class, 'release'])->name('impoundments.release');
     // FR-13 البحث (نفس صفحة المدير، بدون الحسابات)
     Route::get('/search', SearchController::class)->name('search');
 });
@@ -79,6 +98,10 @@ Route::middleware(['auth', 'type:admin'])->prefix('admin')->name('admin.')->grou
 
     // FR-13 البحث
     Route::get('/search', SearchController::class)->name('search');
+
+    // المخالفات: عرض وإلغاء
+    Route::get('/violations/{violation}', [AdminViolationController::class, 'show'])->name('violations.show');
+    Route::post('/violations/{violation}/cancel', [AdminViolationController::class, 'cancel'])->name('violations.cancel');
 
     // التقارير والإحصائيات
     Route::get('/stats', [StatsController::class, 'index'])->name('stats.index');

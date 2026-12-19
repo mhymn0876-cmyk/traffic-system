@@ -20,7 +20,7 @@ class EnsureAccountIsActive
             $request->session()->regenerateToken();
 
             return redirect()->route('login')
-                ->withErrors(['email' => 'حسابك موقوف. تواصل مع إدارة النظام.']);
+                ->withErrors(['email' => 'حسابك موقوف. يرجى التواصل مع إدارة النظام.']);
         }
 
         return $next($request);

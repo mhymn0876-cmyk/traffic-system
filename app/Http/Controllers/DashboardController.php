@@ -58,13 +58,19 @@ class DashboardController extends Controller
         $stats = [
             'forwarded'        => $officer->assignedReports()->where('status', 'forwarded')->count(),
             'violations_today' => $officer->issuedViolations()->whereDate('created_at', today())->count(),
-            'unpaid'           => $officer->issuedViolations()->where('status', 'registered')->count(),
-            'unread'           => $request->user()->userNotifications()->unread()->count(),
+            'unpaid'           => \App\Models\Violation::where('status', 'registered')->count(),
+            'required'         => $this->requiredVehicles()->count(),
         ];
 
-        $latestReports = $officer->assignedReports()->where('status', 'forwarded')->latest()->take(5)->get();
+        $latestReports = $officer->assignedReports()->where('status', 'forwarded')->oldest('updated_at')->take(5)->get();
 
-        return view('dashboards.police', compact('officer', 'stats', 'latestReports'));
+        $required = $this->requiredVehicles()
+            ->withCount(['violations as expired_count' => fn ($q) => $q->where('status', 'expired')])
+            ->take(5)->get();
+
+        $myRecent = $officer->issuedViolations()->with(['vehicle', 'type'])->latest()->take(5)->get();
+
+        return view('dashboards.police', compact('officer', 'stats', 'latestReports', 'required', 'myRecent'));
     }
 
     // لوحة مدير النظام
@@ -92,5 +98,12 @@ class DashboardController extends Controller
             ->latest('created_at')->latest('id')->take(6)->get();
 
         return view('dashboards.admin', compact('stats', 'byStatus', 'byType', 'latestUnhandled', 'activity', 'overdue', 'oldest'));
+    }
+
+    // مركبات عليها مخالفات منتهية وغير محجوزة
+    private function requiredVehicles()
+    {
+        return \App\Models\Vehicle::whereHas('violations', fn ($q) => $q->where('status', 'expired'))
+            ->whereDoesntHave('impoundments', fn ($q) => $q->where('impoundments.status', 'active'));
     }
 }

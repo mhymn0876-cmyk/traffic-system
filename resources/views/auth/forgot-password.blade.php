@@ -1,6 +1,6 @@
 <x-guest-layout>
     <h2 class="text-xl font-bold text-slate-800 mb-1">نسيت كلمة المرور؟</h2>
-    <p class="text-sm text-slate-500 mb-6">اكتب بريدك الإلكتروني، ونبعتولك رابط تقدر تختار منه كلمة مرور جديدة.</p>
+    <p class="text-sm text-slate-500 mb-6">أدخل بريدك الإلكتروني وسنرسل إليك رابطًا لاختيار كلمة مرور جديدة.</p>
 
     <x-auth-session-status class="mb-4" :status="session('status')" />
 

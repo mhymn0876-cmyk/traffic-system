@@ -27,6 +27,8 @@ class Labels
         'registered' => 'amber', 'paid' => 'green', 'expired' => 'red', 'cancelled' => 'slate',
     ];
 
+    public const IMPOUND_STATUSES = ['active' => 'محجوزة', 'released' => 'مُفرج عنها'];
+
     public const USER_TYPES = ['citizen' => 'مواطن', 'police' => 'شرطي', 'admin' => 'مدير'];
 
     // أسماء الإجراءات في سجل الإجراءات (FR-14)
@@ -41,12 +43,13 @@ class Labels
         'profile_updated'        => 'تعديل الملف الشخصي',
         'password_changed'       => 'تغيير كلمة المرور',
         'report_under_review'    => 'استلام بلاغ',
-        'report_forwarded'       => 'تحويل بلاغ لشرطي',
+        'report_forwarded'       => 'إحالة بلاغ إلى شرطي',
         'report_accepted'        => 'قبول بلاغ',
         'report_rejected'        => 'رفض بلاغ',
         'report_closed'          => 'إغلاق بلاغ',
         'violation_created'      => 'تحرير مخالفة',
         'violation_paid'         => 'تسجيل سداد مخالفة',
+        'violation_cancelled'    => 'إلغاء مخالفة',
         'violation_expired'      => 'انتهاء مدة مخالفة',
         'vehicle_impounded'      => 'حجز مركبة',
         'vehicle_released'       => 'الإفراج عن مركبة',
@@ -63,7 +66,8 @@ class Labels
         'name' => 'الاسم', 'email' => 'البريد', 'phone' => 'الهاتف', 'city' => 'المدينة', 'type' => 'النوع',
         'is_active' => 'مفعّل', 'password' => 'كلمة المرور', 'badge_number' => 'الرقم العسكري', 'rank' => 'الرتبة',
         'station' => 'المركز', 'employee_number' => 'الرقم الوظيفي', 'status' => 'الحالة', 'handled_by' => 'المدير',
-        'assigned_officer_id' => 'الشرطي', 'decision_note' => 'سبب القرار',
+        'assigned_officer_id' => 'الشرطي', 'decision_note' => 'سبب القرار', 'reason' => 'السبب',
+        'plate_number' => 'اللوحة', 'location' => 'المكان', 'fine' => 'الغرامة', 'reference_no' => 'الرقم المرجعي',
     ];
 
     public static function reportStatus(string $status): string

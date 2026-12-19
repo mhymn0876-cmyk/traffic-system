@@ -34,7 +34,7 @@
     @else
         <div class="flex flex-col sm:flex-row sm:items-center gap-3 rounded-2xl bg-gradient-to-l from-blue-50 to-sky-50 ring-1 ring-blue-200 p-4 sm:p-5 text-blue-900 animate-fade-up transition hover:shadow-md">
             <x-icon name="id" class="w-8 h-8 text-blue-500" />
-            <p class="flex-1 text-sm leading-relaxed">لو عندك رخصة قيادة، اربط هويتك باش تشوف رخصتك ومركباتك ومخالفاتك.</p>
+            <p class="flex-1 text-sm leading-relaxed">إذا كانت لديك رخصة قيادة، اربط هويتك لعرض رخصتك ومركباتك ومخالفاتك.</p>
             @if (Route::has('citizen.identity.create'))
                 <a href="{{ route('citizen.identity.create') }}" class="inline-flex justify-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500">اربط هويتك</a>
             @endif
@@ -49,6 +49,6 @@
                 </a>
             </x-slot>
         @endif
-        @include('dashboards._reports-table', ['reports' => $latestReports, 'empty' => 'ما عندكش بلاغات لسه.'])
+        @include('dashboards._reports-table', ['reports' => $latestReports, 'empty' => 'لا توجد لديك بلاغات بعد.'])
     </x-card>
 </x-app-layout>

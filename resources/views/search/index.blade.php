@@ -19,7 +19,7 @@
             <div class="relative flex-1">
                 <x-icon name="search" class="w-6 h-6 absolute top-1/2 -translate-y-1/2 start-4 text-slate-400" />
                 <input name="q" value="{{ request('q') }}" autofocus
-                       placeholder="رقم بلاغ أو مخالفة، رقم لوحة، رقم وطني{{ $isAdmin ? '، أو اسم مستخدم' : '' }}"
+                       placeholder="رقم بلاغ أو مخالفة، أو رقم لوحة، أو رقم وطني{{ $isAdmin ? '، أو اسم مستخدم' : '' }}"
                        class="w-full rounded-xl border-0 py-3.5 ps-12 text-base shadow-inner focus:ring-4 focus:ring-amber-400/50">
             </div>
             <button class="rounded-xl bg-amber-400 px-6 py-3 font-bold text-slate-900 hover:bg-amber-300 active:scale-[.98] transition">بحث</button>
@@ -52,14 +52,14 @@
 
     @if (! $searched)
         <x-card>
-            <x-empty-state icon="search" title="اكتب كلمة البحث أو اختار تصفية" text="تقدر تبحث برقم البلاغ (RP-...) أو رقم المخالفة (VL-...) أو رقم اللوحة أو الرقم الوطني." />
+            <x-empty-state icon="search" title="اكتب كلمة البحث أو اختر تصفية" text="يمكنك البحث برقم البلاغ (RP-...) أو رقم المخالفة (VL-...) أو رقم اللوحة أو الرقم الوطني." />
         </x-card>
     @elseif ($total === 0)
         <x-card>
-            <x-empty-state icon="x-circle" title="ما لقيناش نتائج" text="جرّب كلمة ثانية أو وسّع التاريخ." />
+            <x-empty-state icon="x-circle" title="لم يتم العثور على نتائج" text="جرّب كلمة أخرى أو وسّع نطاق التاريخ." />
         </x-card>
     @else
-        <p class="text-sm text-slate-500">لقينا <b class="text-slate-800">{{ $total }}</b> نتيجة.</p>
+        <p class="text-sm text-slate-500">تم العثور على <b class="text-slate-800">{{ $total }}</b> نتيجة.</p>
 
         @if (($results['reports'] ?? collect())->isNotEmpty())
             <x-card title="البلاغات" :subtitle="$results['reports']->count().' نتيجة'" icon="document" :padded="false">
@@ -80,7 +80,7 @@
         @if (($results['violations'] ?? collect())->isNotEmpty())
             <x-card title="المخالفات" :subtitle="$results['violations']->count().' نتيجة'" icon="warning" :padded="false">
                 @foreach ($results['violations'] as $v)
-                    <div class="group flex items-center gap-3 px-4 sm:px-6 py-3 border-b border-slate-100 last:border-0 hover:bg-slate-50 transition">
+                    <a href="{{ route($isAdmin ? 'admin.violations.show' : 'police.violations.show', $v) }}" class="group flex items-center gap-3 px-4 sm:px-6 py-3 border-b border-slate-100 last:border-0 hover:bg-slate-50 transition">
                         <span class="flex w-10 h-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600 ring-1 ring-amber-100 transition group-hover:scale-110"><x-icon name="warning" /></span>
                         <span class="min-w-0 flex-1">
                             <span class="block font-semibold truncate">{{ $v->type?->name }}</span>
@@ -88,8 +88,8 @@
                                 <span dir="ltr">{{ $v->reference_no }}</span> · لوحة <span dir="ltr">{{ $v->vehicle?->plate_number }}</span> · {{ $v->occurred_at->format('Y-m-d') }}
                             </span>
                         </span>
-                        <x-badge :color="$L::VIOLATION_STATUS_COLORS[$v->status] ?? 'slate'">{{ $L::VIOLATION_STATUSES[$v->status] ?? $v->status }}</x-badge>
-                    </div>
+                        <x-violation-status :status="$v->status" />
+                    </a>
                 @endforeach
             </x-card>
         @endif
@@ -98,11 +98,11 @@
             <x-card title="المركبات" :subtitle="$results['vehicles']->count().' نتيجة'" icon="truck" :padded="false">
                 @foreach ($results['vehicles'] as $vh)
                     <div class="group flex items-center gap-3 px-4 sm:px-6 py-3 border-b border-slate-100 last:border-0 hover:bg-slate-50 transition">
-                        <span class="rounded-lg border-2 border-slate-800 bg-white px-2.5 py-1 font-mono text-sm font-bold tracking-wider transition group-hover:bg-amber-50" dir="ltr">{{ $vh->plate_number }}</span>
+                        <x-plate :number="$vh->plate_number" class="group-hover:border-amber-500" />
                         <span class="min-w-0 flex-1">
                             <span class="block font-semibold truncate">{{ $vh->make }} {{ $vh->model }} {{ $vh->manufacture_year }}</span>
                             <span class="block text-xs text-slate-500">
-                                المالك: {{ $vh->owner?->citizen?->user?->name ?? 'لسه ما ربطش هويته' }} · الرقم الوطني <span dir="ltr">{{ $vh->owner_national_id }}</span>
+                                المالك: {{ $vh->owner?->citizen?->user?->name ?? 'لم يربط هويته بعد' }} · الرقم الوطني <span dir="ltr">{{ $vh->owner_national_id }}</span>
                             </span>
                         </span>
                         <x-badge :color="$vh->violations_count ? 'amber' : 'slate'">{{ $vh->violations_count }} مخالفة</x-badge>

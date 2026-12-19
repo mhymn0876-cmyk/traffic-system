@@ -24,10 +24,10 @@ class EnsureUserType
         // المواطن اللي ما ربطش هويته يحاول يدخل صفحات السائق
         if (! $allowed && in_array('driver', $types) && $user->isCitizen()) {
             return redirect()->route('citizen.dashboard')
-                ->with('error', 'لازم تربط هويتك ورخصتك أولًا باش تشوف هذه الصفحة.');
+                ->with('error', 'يجب ربط هويتك ورخصتك أولًا لعرض هذه الصفحة.');
         }
 
-        abort_unless($allowed, 403, 'ما عندكش صلاحية للدخول لهذه الصفحة.');
+        abort_unless($allowed, 403, 'ليست لديك صلاحية للدخول إلى هذه الصفحة.');
 
         return $next($request);
     }

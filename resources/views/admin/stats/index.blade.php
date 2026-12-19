@@ -10,7 +10,7 @@
             if ($m < 1440) return round($m / 60, 1).' ساعة';
             return round($m / 1440, 1).' يوم';
         };
-        $periods = ['7d' => 'آخر 7 أيام', '30d' => 'آخر 30 يوم', '90d' => 'آخر 90 يوم', 'year' => 'هذه السنة'];
+        $periods = ['7d' => 'آخر 7 أيام', '30d' => 'آخر 30 يومًا', '90d' => 'آخر 90 يومًا', 'year' => 'هذه السنة'];
         $maxTrend = max(1, collect($trend['buckets'])->max(fn ($b) => max($b['reports'], $b['violations'])));
         $statusBar = ['new' => 'bg-blue-500', 'under_review' => 'bg-amber-400', 'forwarded' => 'bg-purple-500', 'accepted' => 'bg-emerald-500', 'rejected' => 'bg-red-500', 'closed' => 'bg-slate-400'];
         $vBar = ['registered' => 'bg-amber-400', 'paid' => 'bg-emerald-500', 'expired' => 'bg-red-500', 'cancelled' => 'bg-slate-400'];
@@ -56,7 +56,7 @@
 
     {{-- المؤشرات --}}
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <x-stat-card label="بلاغات الفترة" :value="$kpi['reports']" color="blue" icon="document" :hint="$kpi['done_rate'].'% منها اتعالجت'" :delay="0" />
+        <x-stat-card label="بلاغات الفترة" :value="$kpi['reports']" color="blue" icon="document" :hint="$kpi['done_rate'].'% منها تمت معالجته'" :delay="0" />
         <x-stat-card label="متوسط زمن الاستلام" :value="$duration($kpi['avg_take'])" color="amber" icon="clock" :hint="'تنتظر الآن: '.$kpi['unhandled']" :delay="60" />
         <x-stat-card label="مخالفات الفترة" :value="$kpi['violations']" color="red" icon="warning" :hint="$kpi['expired'].' انتهت مدتها'" :delay="120" />
         <x-stat-card label="إجمالي الغرامات" :value="$money($kpi['fines_total'])" color="green" icon="chart" :hint="'مسدد '.$money($kpi['fines_paid'])" :delay="180" />
@@ -144,7 +144,7 @@
         {{-- المخالفات حسب النوع --}}
         <x-card title="المخالفات حسب النوع" icon="warning" class="lg:col-span-3" :padded="false">
             @if ($violationsByType->isEmpty())
-                <x-empty-state icon="warning" title="ما فيش مخالفات في الفترة" />
+                <x-empty-state icon="warning" title="لا توجد مخالفات خلال الفترة" />
             @else
                 <div class="overflow-x-auto">
                     <table class="min-w-full text-sm">
@@ -192,7 +192,7 @@
                 <dl class="flex-1 space-y-2 text-sm">
                     <div class="flex justify-between gap-2"><dt class="text-slate-500">مسدد</dt><dd class="font-bold text-emerald-600 tabular-nums">{{ $money($kpi['fines_paid']) }}</dd></div>
                     <div class="flex justify-between gap-2"><dt class="text-slate-500">غير مسدد</dt><dd class="font-bold text-red-600 tabular-nums">{{ $money($kpi['fines_due']) }}</dd></div>
-                    <div class="flex justify-between gap-2"><dt class="text-slate-500">محجوزة الآن</dt><dd class="font-bold tabular-nums">{{ $kpi['impounded'] }}</dd></div>
+                    <div class="flex justify-between gap-2"><dt class="text-slate-500">محجوزة حاليًا</dt><dd class="font-bold tabular-nums">{{ $kpi['impounded'] }}</dd></div>
                 </dl>
             </div>
             <div class="mt-5 grid grid-cols-2 gap-2">
@@ -209,7 +209,7 @@
 
     {{-- أداء الموظفين --}}
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <x-card title="أداء المدراء" subtitle="البلاغات اللي استلموها في الفترة" icon="users" :padded="false">
+        <x-card title="أداء المدراء" subtitle="البلاغات التي استلموها خلال الفترة" icon="users" :padded="false">
             @php $mx = max(1, $admins->max('handled')); @endphp
             @foreach ($admins as $row)
                 <div class="group flex items-center gap-3 px-4 sm:px-6 py-3 border-b border-slate-100 last:border-0 transition hover:bg-slate-50">
@@ -217,7 +217,7 @@
                     <div class="flex-1 min-w-0">
                         <div class="flex justify-between text-sm">
                             <span class="font-semibold truncate">{{ $row['user']->name }}</span>
-                            <span class="text-slate-500 whitespace-nowrap"><b class="text-slate-800">{{ $row['handled'] }}</b> بلاغ · {{ $row['forwarded'] }} محوّل</span>
+                            <span class="text-slate-500 whitespace-nowrap"><b class="text-slate-800">{{ $row['handled'] }}</b> بلاغ · {{ $row['forwarded'] }} محال</span>
                         </div>
                         <div class="mt-1.5 h-1.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full bg-amber-400 transition-all duration-500" style="width: {{ $row['handled'] / $mx * 100 }}%"></div></div>
                     </div>
@@ -225,7 +225,7 @@
             @endforeach
         </x-card>
 
-        <x-card title="أداء الشرطة" subtitle="المخالفات والبلاغات المحوّلة في الفترة" icon="shield" :padded="false">
+        <x-card title="أداء الشرطة" subtitle="المخالفات والبلاغات المحالة خلال الفترة" icon="shield" :padded="false">
             @php $mx = max(1, $officers->max('violations')); @endphp
             @forelse ($officers as $row)
                 <div class="group flex items-center gap-3 px-4 sm:px-6 py-3 border-b border-slate-100 last:border-0 transition hover:bg-slate-50">
@@ -239,7 +239,7 @@
                     </div>
                 </div>
             @empty
-                <x-empty-state icon="shield" title="ما فيش شرطة في النظام" />
+                <x-empty-state icon="shield" title="لا يوجد شرطة في النظام" />
             @endforelse
         </x-card>
     </div>

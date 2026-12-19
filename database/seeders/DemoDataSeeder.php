@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Impoundment;
 use App\Models\Report;
 use App\Models\User;
 use App\Models\Vehicle;
@@ -24,20 +25,20 @@ class DemoDataSeeder extends Seeder
         $police  = User::where('email', 'police@traffic.test')->firstOrFail();
 
         if (Report::where('reporter_id', $citizen->id)->exists()) {
-            $this->command?->warn('البيانات التجريبية موجودة من قبل.');
+            $this->command?->warn('البيانات التجريبية موجودة مسبقًا.');
             return;
         }
 
         // [النوع، المنطقة، الموقع، الوصف، منذ كم دقيقة، الحالة، المدير، الشرطي، سبب القرار]
         $reports = [
             ['road_damage',       'طرابلس المركز', 'شارع عمر المختار قرب الجامع', 'حفرة كبيرة في وسط الطريق تسببت في أضرار للسيارات.', 190,  'new',          null,    null,    null],
-            ['accident',          'تاجوراء',        'الطريق الساحلي، جزيرة الدوران', 'تصادم بين سيارتين بدون إصابات، والطريق مقفول جزئيًا.', 25,   'new',          null,    null,    null],
-            ['broken_signal',     'جنزور',          'تقاطع شارع الدراسات العليا',    'الإشارة الضوئية طافية من الصبح.',                        70,   'new',          null,    null,    null],
-            ['abandoned_vehicle', 'عين زارة',       'قدام مدرسة الشهداء',            'سيارة بدون لوحات واقفة من أكثر من أسبوع.',              600,  'under_review', $admin,  null,    null],
-            ['accident',          'طرابلس المركز', 'شارع الجمهورية',                'حادث دراجة نارية مع سيارة، يحتاج حضور دورية.',           1500, 'forwarded',    $admin,  $police, null],
-            ['road_damage',       'سوق الجمعة',     'طريق الشط',                     'هبوط في الأسفلت على اليمين.',                            3000, 'accepted',     $admin2, null,    'تم إبلاغ جهاز الطرق وجدولة الصيانة.'],
-            ['congestion',        'طرابلس المركز', 'ميدان الشهداء',                 'ازدحام شديد وقت الذروة.',                                4400, 'rejected',     $admin,  null,    'ازدحام وقت الذروة المعتاد وما يحتاجش تدخل.'],
-            ['broken_signal',     'تاجوراء',        'تقاطع سوق الثلاثاء',            'الإشارة تعطي أخضر للاتجاهين.',                          8000, 'closed',       $admin2, null,    'تم إصلاح الإشارة.'],
+            ['accident',          'تاجوراء',        'الطريق الساحلي، جزيرة الدوران', 'تصادم بين سيارتين دون إصابات، والطريق مغلق جزئيًا.', 25,   'new',          null,    null,    null],
+            ['broken_signal',     'جنزور',          'تقاطع شارع الدراسات العليا',    'الإشارة الضوئية متوقفة عن العمل منذ الصباح.',                        70,   'new',          null,    null,    null],
+            ['abandoned_vehicle', 'عين زارة',       'أمام مدرسة الشهداء',            'سيارة دون لوحات متوقفة منذ أكثر من أسبوع.',              600,  'under_review', $admin,  null,    null],
+            ['accident',          'طرابلس المركز', 'شارع الجمهورية',                'حادث بين دراجة نارية وسيارة، يستدعي حضور دورية.',           1500, 'forwarded',    $admin,  $police, null],
+            ['road_damage',       'سوق الجمعة',     'طريق الشط',                     'هبوط في الأسفلت على الجانب الأيمن.',                            3000, 'accepted',     $admin2, null,    'تم إبلاغ جهاز الطرق وجدولة الصيانة.'],
+            ['congestion',        'طرابلس المركز', 'ميدان الشهداء',                 'ازدحام شديد وقت الذروة.',                                4400, 'rejected',     $admin,  null,    'ازدحام معتاد في وقت الذروة ولا يستدعي التدخل.'],
+            ['broken_signal',     'تاجوراء',        'تقاطع سوق الثلاثاء',            'الإشارة تعطي اللون الأخضر للاتجاهين معًا.',                          8000, 'closed',       $admin2, null,    'تم إصلاح الإشارة.'],
         ];
 
         $flow = [
@@ -50,7 +51,7 @@ class DemoDataSeeder extends Seeder
         ];
         $notes = [
             'new' => 'أرسل المواطن البلاغ', 'under_review' => 'استلم مدير النظام البلاغ',
-            'forwarded' => 'حُوّل البلاغ لشرطي للنزول الميداني', 'closed' => 'أُغلق البلاغ',
+            'forwarded' => 'أُحيل البلاغ إلى شرطي للنزول الميداني', 'closed' => 'أُغلق البلاغ',
         ];
 
         foreach ($reports as [$type, $area, $location, $description, $minutes, $status, $handler, $officer, $decision]) {
@@ -183,6 +184,20 @@ class DemoDataSeeder extends Seeder
                 'paid_at' => $status === 'paid' ? $created->copy()->addDays(mt_rand(0, 2)) : null,
             ]);
             $v->forceFill(['created_at' => $created, 'updated_at' => $created, 'due_date' => $created->copy()->addDays(config('traffic.violation_payment_days'))])->saveQuietly();
+        }
+
+        // حجز: مركبة محجوزة الآن، ومركبة اتسددت مخالفتها واتفرج عنها
+        $expired = Violation::where('status', 'expired')->orderBy('due_date')->take(2)->get();
+        if ($expired->count() === 2) {
+            Impoundment::create([
+                'violation_id' => $expired[0]->id, 'impounded_at' => $expired[0]->due_date->copy()->addDay(),
+                'location' => 'حظيرة مرور طرابلس', 'status' => 'active',
+            ]);
+            $expired[1]->update(['status' => 'paid', 'paid_at' => $expired[1]->due_date->copy()->addDays(3)]);
+            Impoundment::create([
+                'violation_id' => $expired[1]->id, 'impounded_at' => $expired[1]->due_date->copy()->addDay(),
+                'location' => 'حظيرة مرور تاجوراء', 'status' => 'released', 'released_at' => $expired[1]->due_date->copy()->addDays(3),
+            ]);
         }
     }
 }

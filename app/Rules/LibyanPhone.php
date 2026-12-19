@@ -12,7 +12,7 @@ class LibyanPhone implements ValidationRule
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         if (! is_string($value) || ! preg_match('/^09[1-5]\d{7}$/', self::normalize($value))) {
-            $fail('رقم الهاتف لازم يكون رقم ليبي صحيح، مثل 0912345678.');
+            $fail('يجب أن يكون رقم الهاتف رقمًا ليبيًا صحيحًا، مثل 0912345678.');
         }
     }
 

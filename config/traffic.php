@@ -41,7 +41,7 @@ return [
     'report_statuses' => [
         'new'          => 'جديد',
         'under_review' => 'قيد المراجعة',
-        'forwarded'    => 'محوّل لشرطي',
+        'forwarded'    => 'محال إلى شرطي',
         'accepted'     => 'مقبول',
         'rejected'     => 'مرفوض',
         'closed'       => 'مغلق',

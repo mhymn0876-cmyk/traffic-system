@@ -3,7 +3,7 @@
 
     @php
         $tabLabels = [
-            'new' => ['جديدة', 'inbox'], 'mine' => ['عندي', 'hand'], 'forwarded' => ['محوّلة لشرطي', 'send'],
+            'new' => ['جديدة', 'inbox'], 'mine' => ['المسندة إليّ', 'hand'], 'forwarded' => ['محالة إلى شرطي', 'send'],
             'done' => ['منتهية', 'archive'], 'all' => ['الكل', 'document'],
         ];
     @endphp
@@ -45,8 +45,8 @@
     @if ($reports->isEmpty())
         <x-card>
             <x-empty-state :icon="$tab === 'new' ? 'check' : 'inbox'"
-                :title="$tab === 'new' ? 'ما فيش بلاغات جديدة' : 'ما فيش بلاغات هنا'"
-                :text="$tab === 'new' ? 'كل البلاغات استلمها مدير. أي بلاغ جديد يظهر هنا.' : 'جرّب تبويب ثاني أو غيّر التصفية.'" />
+                :title="$tab === 'new' ? 'لا توجد بلاغات جديدة' : 'لا توجد بلاغات هنا'"
+                :text="$tab === 'new' ? 'استُلمت جميع البلاغات. سيظهر هنا أي بلاغ جديد.' : 'جرّب تبويبًا آخر أو غيّر التصفية.'" />
         </x-card>
     @else
         <div class="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-3 sm:gap-4">

@@ -76,7 +76,7 @@ class ReportController extends Controller
             $this->handling->take($report, $request->user()->admin);
 
             return redirect()->route('admin.reports.show', $report)
-                ->with('success', 'استلمت البلاغ. تقدر الآن تقرر فيه أو تحوّله لشرطي.');
+                ->with('success', 'تم استلام البلاغ. يمكنك الآن اتخاذ القرار فيه أو إحالته إلى شرطي.');
         }, $report);
     }
 
@@ -90,14 +90,14 @@ class ReportController extends Controller
         $officer = PoliceOfficer::with('user')->findOrFail($data['officer_id']);
 
         if (! $officer->user->is_active) {
-            return back()->with('error', 'حساب هذا الشرطي موقوف. اختار شرطي ثاني.');
+            return back()->with('error', 'حساب هذا الشرطي موقوف. اختر شرطيًا آخر.');
         }
 
         return $this->attempt(function () use ($request, $report, $officer, $data) {
             $this->handling->forward($report, $officer, $request->user()->admin, $data['note'] ?? null);
 
             return redirect()->route('admin.reports.show', $report)
-                ->with('success', "تم تحويل البلاغ للشرطي {$officer->user->name}، ووصله تنبيه.");
+                ->with('success', "تمت إحالة البلاغ إلى الشرطي {$officer->user->name}، وتم إرسال تنبيه إليه.");
         }, $report);
     }
 
@@ -106,7 +106,7 @@ class ReportController extends Controller
         $data = $request->validate([
             'decision' => ['required', Rule::in(['accepted', 'rejected'])],
             'note'     => ['required', 'string', 'max:1000'],
-        ], ['note.required' => 'اكتب سبب القرار، لأنه يوصل للمواطن.'], ['decision' => 'القرار']);
+        ], ['note.required' => 'اكتب سبب القرار، فهو يُرسل إلى المواطن.'], ['decision' => 'القرار']);
 
         return $this->attempt(function () use ($request, $report, $data) {
             $this->handling->decide($report, $data['decision'], $data['note'], $request->user());
@@ -132,8 +132,8 @@ class ReportController extends Controller
             return $action();
         } catch (HttpException $e) {
             $message = match ($e->getStatusCode()) {
-                403     => 'هذا البلاغ مش عندك، فما تقدرش تتصرف فيه.',
-                default => $e->getMessage() ?: 'ما قدرناش ننفذ الإجراء.',
+                403     => 'هذا البلاغ ليس مسندًا إليك، ولا يمكنك التصرف فيه.',
+                default => $e->getMessage() ?: 'تعذّر تنفيذ الإجراء.',
             };
 
             return redirect()->route('admin.reports.show', $report)->with('error', $message);

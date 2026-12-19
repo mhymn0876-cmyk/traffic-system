@@ -25,8 +25,8 @@ class Navigation
             ],
             'police' => [
                 ['police.dashboard',          'الرئيسية',          'home',     true],
-                ['police.reports.index',      'البلاغات المحوّلة', 'inbox',    true],
-                ['police.violations.create',  'تحرير مخالفة',      'pencil',   true],
+                ['police.reports.index',      'البلاغات المحالة', 'inbox',    true, 'البلاغات'],
+                ['police.violations.create',  'تحرير مخالفة',      'pencil',   true, 'مخالفة'],
                 ['police.violations.index',   'المخالفات',         'warning',  false],
                 ['police.impoundments.index', 'الحجز',             'lock',     false],
                 ['police.search',             'البحث',             'search',   false],
@@ -53,15 +53,23 @@ class Navigation
         $items[] = ['guide',               'الإرشادات',     'book', false];
         $items[] = ['profile.edit',        'الملف الشخصي', 'user', false];
 
-        return array_map(fn (array $i) => [
+        $list = array_map(fn (array $i) => [
             'route'     => $i[0],
             'label'     => $i[1],
+            'short'     => $i[4] ?? $i[1], // اسم أقصر للشريط السفلي في الجوال
             'icon'      => $i[2],
             'primary'   => $i[3],
             'available' => Route::has($i[0]),
             'url'       => Route::has($i[0]) ? route($i[0]) : null,
             'active'    => request()->routeIs($i[0], self::group($i[0])),
         ], $items);
+
+        // لو فيه عنصر يطابق الصفحة الحالية بالضبط (مثلًا «تحرير مخالفة»)، هو بس اللي يتعلّم نشط
+        if (collect($list)->contains(fn ($i) => request()->routeIs($i['route']))) {
+            $list = array_map(fn ($i) => ['active' => request()->routeIs($i['route'])] + $i, $list);
+        }
+
+        return $list;
     }
 
     // admin.users.index يكون نشط حتى في admin.users.create وadmin.users.edit

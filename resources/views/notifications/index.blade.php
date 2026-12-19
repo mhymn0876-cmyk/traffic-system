@@ -26,7 +26,7 @@
     </div>
 
     @if ($notifications->isEmpty())
-        <x-card><x-empty-state icon="bell" :title="$filter === 'unread' ? 'ما عندكش تنبيهات جديدة' : 'ما عندكش تنبيهات'" text="أي تحديث يخصك يوصلك هنا." /></x-card>
+        <x-card><x-empty-state icon="bell" :title="$filter === 'unread' ? 'لا توجد لديك تنبيهات جديدة' : 'لا توجد لديك تنبيهات'" text="ستصلك هنا أي تحديثات تخصك." /></x-card>
     @else
         <div class="bg-white rounded-2xl shadow-sm ring-1 ring-slate-200 divide-y divide-slate-100 overflow-hidden">
             @foreach ($notifications as $n)

@@ -5,7 +5,7 @@
 
     <x-alert type="info" class="flex items-start gap-3">
         <x-icon name="lock" class="w-5 h-5 shrink-0" />
-        <span>السجل للعرض فقط: كل إجراء مهم في النظام يتسجّل هنا تلقائيًا، وما ينفعش يتعدّل أو يتمسح. اليوم: <b>{{ $today }}</b> إجراء.</span>
+        <span>السجل للعرض فقط: يُسجَّل هنا تلقائيًا كل إجراء مهم في النظام، ولا يمكن تعديله أو حذفه. اليوم: <b>{{ $today }}</b> إجراء.</span>
     </x-alert>
 
     <form method="GET" class="bg-white rounded-2xl shadow-sm ring-1 ring-slate-200 p-3 sm:p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 animate-fade-up">
@@ -26,7 +26,7 @@
     </form>
 
     @if ($logs->isEmpty())
-        <x-card><x-empty-state icon="clipboard" title="ما فيش إجراءات تطابق التصفية" /></x-card>
+        <x-card><x-empty-state icon="clipboard" title="لا توجد إجراءات تطابق التصفية" /></x-card>
     @else
         <div class="bg-white rounded-2xl shadow-sm ring-1 ring-slate-200 divide-y divide-slate-100 overflow-hidden">
             @foreach ($logs as $log)

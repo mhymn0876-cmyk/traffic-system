@@ -43,7 +43,7 @@
     @if ($users->isEmpty())
         <div class="bg-white rounded-xl ring-1 ring-slate-200 py-12 text-center text-slate-500">
             <x-icon name="users" class="w-10 h-10 mx-auto mb-2 text-slate-300" />
-            ما فيش حسابات تطابق البحث.
+            لا توجد حسابات تطابق البحث.
         </div>
     @else
         {{-- جوال: بطاقات --}}

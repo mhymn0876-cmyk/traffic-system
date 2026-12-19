@@ -116,7 +116,7 @@ class UserController extends Controller
             'name'     => ['required', 'string', 'max:255'],
             'email'    => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
             'phone'    => ['nullable', new LibyanPhone],
-            'password' => ['nullable', 'confirmed', Password::defaults()], // فاضي = بدون تغيير
+            'password' => ['nullable', 'confirmed', Password::defaults()], // فاضي = دون تغيير
         ];
 
         if ($user->isPolice()) {
@@ -174,7 +174,7 @@ class UserController extends Controller
     public function toggle(Request $request, User $user): RedirectResponse
     {
         if ($user->is($request->user())) {
-            return back()->with('error', 'ما تقدرش توقف حسابك انت.');
+            return back()->with('error', 'لا يمكنك إيقاف حسابك.');
         }
 
         $user->update(['is_active' => ! $user->is_active]);
@@ -189,6 +189,6 @@ class UserController extends Controller
 
         return back()->with('success', $user->is_active
             ? "تم تفعيل حساب «{$user->name}»."
-            : "تم إيقاف حساب «{$user->name}»، وما يقدرش يدخل للنظام لين يتفعّل.");
+            : "تم إيقاف حساب «{$user->name}»، ولن يتمكن من الدخول إلى النظام حتى يُعاد تفعيله.");
     }
 }

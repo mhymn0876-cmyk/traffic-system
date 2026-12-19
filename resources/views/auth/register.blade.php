@@ -1,6 +1,6 @@
 <x-guest-layout>
     <h2 class="text-xl font-bold text-slate-800 mb-1">إنشاء حساب مواطن</h2>
-    <p class="text-sm text-slate-500 mb-6">بعد التسجيل تقدر ترسل بلاغات، وتربط هويتك باش تشوف رخصتك ومخالفاتك.</p>
+    <p class="text-sm text-slate-500 mb-6">بعد التسجيل يمكنك إرسال البلاغات، وربط هويتك لعرض رخصتك ومخالفاتك.</p>
 
     <form method="POST" action="{{ route('register') }}" class="space-y-4">
         @csrf
@@ -46,7 +46,7 @@
         <x-primary-button class="w-full">إنشاء الحساب</x-primary-button>
 
         <p class="text-center text-sm text-slate-600">
-            عندك حساب؟
+            لديك حساب؟
             <a href="{{ route('login') }}" class="font-semibold text-slate-900 underline">تسجيل الدخول</a>
         </p>
     </form>

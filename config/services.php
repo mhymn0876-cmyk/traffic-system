@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    // منظومة تسجيل المركبات (مشروع vehicle-registry)
+    'registry' => [
+        'url'     => env('REGISTRY_URL', 'http://127.0.0.1:8001'),
+        'timeout' => (int) env('REGISTRY_TIMEOUT', 5),
+    ],
+
 ];

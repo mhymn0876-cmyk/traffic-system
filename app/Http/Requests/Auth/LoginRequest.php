@@ -62,7 +62,7 @@ class LoginRequest extends FormRequest
             Auth::guard('web')->logout();
 
             throw ValidationException::withMessages([
-                'email' => 'حسابك موقوف. تواصل مع إدارة النظام.',
+                'email' => 'حسابك موقوف. يرجى التواصل مع إدارة النظام.',
             ]);
         }
     }

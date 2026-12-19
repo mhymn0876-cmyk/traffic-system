@@ -18,7 +18,7 @@
                                 <span class="absolute -top-1 -end-2 min-w-[1rem] h-4 px-1 rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center">{{ $unread > 9 ? '9+' : $unread }}</span>
                             @endif
                         </span>
-                        <span class="truncate max-w-full">{{ $item['label'] }}</span>
+                        <span class="truncate max-w-full">{{ $item['short'] }}</span>
                     </a>
                 @else
                     <span class="{{ $cls }} text-slate-300" title="قريبًا">

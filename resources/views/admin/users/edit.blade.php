@@ -7,8 +7,8 @@
 
     @php
         $actions = [
-            'user_registered' => 'سجّل حساب', 'user_created' => 'إنشاء الحساب', 'user_updated' => 'تعديل البيانات',
-            'user_activated' => 'تفعيل الحساب', 'user_deactivated' => 'إيقاف الحساب', 'profile_updated' => 'عدّل ملفه الشخصي',
+            'user_registered' => 'سجّل حسابًا', 'user_created' => 'إنشاء الحساب', 'user_updated' => 'تعديل البيانات',
+            'user_activated' => 'تفعيل الحساب', 'user_deactivated' => 'إيقاف الحساب', 'profile_updated' => 'تعديل الملف الشخصي',
             'password_changed' => 'غيّر كلمة المرور', 'login' => 'دخول', 'logout' => 'خروج',
         ];
     @endphp
@@ -76,7 +76,7 @@
                 </x-card>
             @endif
 
-            <x-card title="إعادة تعيين كلمة المرور" subtitle="اتركها فاضية لو ما تبيش تغيّرها.">
+            <x-card title="إعادة تعيين كلمة المرور" subtitle="اتركها فارغة إذا لم ترغب في تغييرها.">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <x-input-label for="password" value="كلمة مرور جديدة" />
@@ -108,7 +108,7 @@
                     @include('admin.users._toggle')
                 </div>
                 @if ($user->is(Auth::user()))
-                    <p class="mt-3 text-xs text-slate-500">هذا حسابك، وما تقدرش توقفه.</p>
+                    <p class="mt-3 text-xs text-slate-500">هذا حسابك، ولا يمكنك إيقافه.</p>
                 @endif
                 <dl class="mt-4 space-y-2 text-sm">
                     <div class="flex justify-between"><dt class="text-slate-500">النوع</dt><dd class="font-semibold">{{ \App\Support\Navigation::typeLabel($user) }}</dd></div>
@@ -129,7 +129,7 @@
                         <span class="text-xs text-slate-400 whitespace-nowrap">{{ $log->created_at?->diffForHumans() }}</span>
                     </div>
                 @empty
-                    <p class="text-sm text-slate-500">ما فيش إجراءات مسجلة.</p>
+                    <p class="text-sm text-slate-500">لا توجد إجراءات مسجلة.</p>
                 @endforelse
             </x-card>
         </div>

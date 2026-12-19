@@ -6,9 +6,9 @@
         <div class="space-y-4">
 
         {{-- نوع الحساب --}}
-        <x-card title="نوع الحساب" subtitle="المواطنين يسجّلوا بروحهم من صفحة التسجيل.">
+        <x-card title="نوع الحساب" subtitle="يسجّل المواطنون حساباتهم بأنفسهم من صفحة التسجيل.">
             <div class="grid grid-cols-2 gap-3">
-                @foreach (['police' => ['شرطي مرور', 'يستقبل البلاغات المحوّلة ويحرر المخالفات'], 'admin' => ['مدير نظام', 'يستلم البلاغات ويدير الحسابات']] as $key => [$label, $desc])
+                @foreach (['police' => ['شرطي مرور', 'يستقبل البلاغات المحالة ويحرر المخالفات'], 'admin' => ['مدير نظام', 'يستلم البلاغات ويدير الحسابات']] as $key => [$label, $desc])
                     <label class="relative flex cursor-pointer flex-col gap-1 rounded-xl p-4 ring-1 transition"
                            :class="type === '{{ $key }}' ? 'ring-2 ring-slate-900 bg-slate-50' : 'ring-slate-200 hover:bg-slate-50'">
                         <input type="radio" name="type" value="{{ $key }}" x-model="type" class="sr-only">

@@ -1,4 +1,4 @@
-<x-card title="تغيير كلمة المرور" subtitle="استخدم كلمة مرور طويلة وما تستعملهاش في مواقع ثانية.">
+<x-card title="تغيير كلمة المرور" subtitle="استخدم كلمة مرور طويلة ولا تستعملها في مواقع أخرى.">
     @if (session('status') === 'password-updated')
         <x-alert type="success" class="mb-4">تم تغيير كلمة المرور.</x-alert>
     @endif

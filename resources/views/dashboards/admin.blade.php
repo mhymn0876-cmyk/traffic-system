@@ -12,7 +12,7 @@
     @endphp
 
     <x-hero :title="$greeting.'، '.Auth::user()->name"
-            :subtitle="$stats['unhandled'] ? 'فيه '.$stats['unhandled'].' بلاغ جديد ينتظر حد يستلمه.' : 'ما فيش بلاغات جديدة تنتظر. كل شي تحت السيطرة.'">
+            :subtitle="$stats['unhandled'] ? 'يوجد '.$stats['unhandled'].' بلاغ جديد بانتظار الاستلام.' : 'لا توجد بلاغات جديدة بانتظار الاستلام.'">
         <x-slot name="actions">
             <a href="{{ route('admin.reports.index') }}" class="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-slate-900 shadow hover:bg-amber-50 active:scale-[.98] transition">
                 <x-icon name="inbox" class="w-5 h-5" /> البلاغات الجديدة
@@ -30,7 +30,7 @@
                 <span class="relative inline-flex w-3 h-3 rounded-full bg-red-500"></span>
             </span>
             <span class="flex-1 text-sm">
-                البلاغ <b dir="ltr">{{ $oldest->reference_no }}</b> ينتظر من {{ $oldest->created_at->diffForHumans(null, true) }} وما استلمهاش حد.
+                البلاغ <b dir="ltr">{{ $oldest->reference_no }}</b> بانتظار الاستلام منذ {{ $oldest->created_at->diffForHumans(null, true) }} ولم يستلمه أحد.
             </span>
             <span class="text-sm font-bold group-hover:underline">افتحه</span>
         </a>
@@ -39,7 +39,7 @@
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <x-stat-card label="تنتظر الاستلام" :value="$stats['unhandled']" color="red" icon="inbox" :delay="0"
             :href="route('admin.reports.index')" />
-        <x-stat-card label="عندي قيد المراجعة" :value="$stats['mine']" color="amber" icon="document" :delay="60"
+        <x-stat-card label="قيد مراجعتي" :value="$stats['mine']" color="amber" icon="document" :delay="60"
             :href="route('admin.reports.index', ['tab' => 'mine'])" />
         <x-stat-card label="المستخدمون" :value="$stats['users']" color="blue" icon="users" :delay="120"
             :href="route('admin.users.index')" />
@@ -71,7 +71,7 @@
                     </form>
                 </div>
             @empty
-                <x-empty-state icon="check" title="ما فيش بلاغات جديدة" text="أي بلاغ يوصل يظهر هنا." />
+                <x-empty-state icon="check" title="لا توجد بلاغات جديدة" text="سيظهر هنا أي بلاغ جديد." />
             @endforelse
         </x-card>
 
@@ -102,7 +102,7 @@
                 <div class="space-y-2">
                     <x-action-tile :href="route('admin.users.create', ['type' => 'police'])" icon="user-plus" color="blue" title="حساب شرطي جديد" desc="برقم عسكري ورتبة ومركز" />
                     <x-action-tile :href="route('admin.users.create', ['type' => 'admin'])" icon="user-plus" color="amber" title="حساب مدير جديد" desc="برقم وظيفي" />
-                    <x-action-tile :href="route('admin.audit.index')" icon="clipboard" color="purple" title="سجل الإجراءات" desc="مين عمل شنو ومتى" />
+                    <x-action-tile :href="route('admin.audit.index')" icon="clipboard" color="purple" title="سجل الإجراءات" desc="من قام بأي إجراء ومتى" />
                 </div>
             </x-card>
         </div>
@@ -125,7 +125,7 @@
                     </div>
                 </div>
             @empty
-                <x-empty-state icon="document" title="ما فيش بلاغات لسه" />
+                <x-empty-state icon="document" title="لا توجد بلاغات بعد" />
             @endforelse
         </x-card>
 
@@ -142,7 +142,7 @@
                         <div class="text-xs text-slate-400">{{ $log->created_at?->diffForHumans() }}</div>
                     </li>
                 @empty
-                    <li class="ps-5 text-sm text-slate-500">ما فيش نشاط لسه.</li>
+                    <li class="ps-5 text-sm text-slate-500">لا يوجد نشاط بعد.</li>
                 @endforelse
             </ol>
         </x-card>

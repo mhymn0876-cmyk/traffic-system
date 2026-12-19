@@ -2,7 +2,7 @@
 @unless ($user->is(Auth::user()))
     @php
         $question = $user->is_active
-            ? "متأكد تبي توقف حساب {$user->name}؟ ما حيقدرش يدخل للنظام."
+            ? "هل أنت متأكد من إيقاف حساب {$user->name}؟ لن يتمكن من الدخول إلى النظام."
             : "تفعيل حساب {$user->name}؟";
     @endphp
     <form method="POST" action="{{ route('admin.users.toggle', $user) }}" onsubmit="return confirm(@js($question))">

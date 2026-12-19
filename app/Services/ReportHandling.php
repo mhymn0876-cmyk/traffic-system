@@ -62,11 +62,11 @@ class ReportHandling
                 ->where('handled_by', $admin->user_id)
                 ->update(['status' => 'forwarded', 'assigned_officer_id' => $officer->user_id, 'updated_at' => now()]);
 
-            abort_unless($moved === 1, 409, 'لا يمكن تحويل هذا البلاغ');
+            abort_unless($moved === 1, 409, 'لا يمكن إحالة هذا البلاغ');
 
             $report = Report::findOrFail($report->id);
-            $this->recordStatus($report, 'under_review', 'forwarded', $note ?? 'حُوّل البلاغ لشرطي للنزول الميداني', ['assigned_officer_id' => $officer->user_id]);
-            $this->notify($officer->user_id, 'report_forwarded', 'بلاغ محوَّل إليك', "حُوّل إليك البلاغ رقم {$report->reference_no} في منطقة {$report->area}.", $report);
+            $this->recordStatus($report, 'under_review', 'forwarded', $note ?? 'أُحيل البلاغ إلى شرطي للنزول الميداني', ['assigned_officer_id' => $officer->user_id]);
+            $this->notify($officer->user_id, 'report_forwarded', 'بلاغ محال إليك', "أُحيل إليك البلاغ رقم {$report->reference_no} في منطقة {$report->area}.", $report);
         });
     }
 

@@ -1,4 +1,4 @@
-<x-card title="البيانات الشخصية" subtitle="عدّل اسمك وبريدك ورقم هاتفك.">
+<x-card title="البيانات الشخصية" subtitle="عدّل اسمك وبريدك الإلكتروني ورقم هاتفك.">
     <form method="post" action="{{ route('profile.update') }}" class="space-y-4">
         @csrf
         @method('patch')

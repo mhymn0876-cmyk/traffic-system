@@ -1,6 +1,6 @@
 <x-guest-layout>
     <h2 class="text-xl font-bold text-slate-800 mb-1">تسجيل الدخول</h2>
-    <p class="text-sm text-slate-500 mb-6">ادخل ببريدك الإلكتروني وكلمة المرور.</p>
+    <p class="text-sm text-slate-500 mb-6">سجّل الدخول باستخدام بريدك الإلكتروني وكلمة المرور.</p>
 
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
@@ -32,7 +32,7 @@
         <x-primary-button class="w-full">دخول</x-primary-button>
 
         <p class="text-center text-sm text-slate-600">
-            ما عندكش حساب؟
+            ليس لديك حساب؟
             <a href="{{ route('register') }}" class="font-semibold text-slate-900 underline">إنشاء حساب</a>
         </p>
     </form>

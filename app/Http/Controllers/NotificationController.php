@@ -52,7 +52,7 @@ class NotificationController extends Controller
     {
         $route = match ($n->related_type) {
             'report'    => match ($user->type) { 'admin' => 'admin.reports.show', 'police' => 'police.reports.show', default => 'citizen.reports.show' },
-            'violation' => $user->isPolice() ? 'police.violations.show' : 'driver.violations.show',
+            'violation' => match ($user->type) { 'admin' => 'admin.violations.show', 'police' => 'police.violations.show', default => 'driver.violations.show' },
             default     => null,
         };
 
