@@ -4,7 +4,7 @@
     <x-hero tone="blue" :title="'مرحبًا '.Auth::user()->name" subtitle="بلّغ عن أي مشكلة في الطريق وتابع بلاغك خطوة بخطوة.">
         @if (Route::has('citizen.reports.create'))
             <x-slot name="actions">
-                <a href="{{ route('citizen.reports.create') }}" class="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-blue-900 shadow hover:bg-amber-50 active:scale-[.98] transition">
+                <a href="{{ route('citizen.reports.create') }}" class="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-blue-900 shadow hover:bg-amber-50 transition">
                     <x-icon name="plus" class="w-5 h-5" /> بلاغ جديد
                 </a>
             </x-slot>

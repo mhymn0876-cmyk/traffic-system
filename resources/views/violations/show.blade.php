@@ -90,7 +90,7 @@
                     <p class="text-sm text-slate-600 mb-3">يتم السداد في مكتب المرور. بعد دفع المالك للغرامة، سجّل السداد هنا.</p>
                     <form method="POST" action="{{ route('police.violations.pay', $violation) }}" onsubmit="return confirm('تأكيد تسجيل سداد {{ number_format($violation->type?->fine_amount) }} دينار؟')">
                         @csrf
-                        <button class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 font-bold text-white shadow hover:bg-emerald-500 active:scale-[.98] transition">
+                        <button class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 font-bold text-white shadow hover:bg-emerald-500 transition">
                             <x-icon name="check" class="w-5 h-5" /> تسجيل السداد
                         </button>
                     </form>
@@ -143,7 +143,7 @@
                 <ol class="relative ms-3 border-s-2 border-slate-100 space-y-4">
                     @foreach ($logs as $log)
                         <li class="relative ps-6 group">
-                            <span class="absolute -start-[9px] top-1 w-4 h-4 rounded-full ring-4 ring-white bg-slate-400 transition group-hover:bg-amber-400 group-hover:scale-125"></span>
+                            <span class="absolute -start-[9px] top-1 w-4 h-4 rounded-full ring-4 ring-white bg-slate-400 transition group-hover:bg-amber-400"></span>
                             <div class="text-sm"><b>{{ $L::action($log->action) }}</b> — {{ $log->user?->name ?? 'النظام' }}</div>
                             @if (! empty($log->new_values['reason']))<p class="text-sm text-slate-600">السبب: {{ $log->new_values['reason'] }}</p>@endif
                             <div class="text-xs text-slate-400">{{ $log->created_at?->format('Y-m-d H:i') }}</div>

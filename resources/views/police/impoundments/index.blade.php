@@ -21,7 +21,7 @@
                     $total   = $due->sum(fn ($v) => (float) $v->type?->fine_amount);
                 @endphp
                 <article x-data="{ open: {{ $errors->has('location') && old('vehicle_id') == $vehicle->id ? 'true' : 'false' }} }"
-                         class="group flex flex-col rounded-2xl bg-white ring-1 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg animate-fade-up {{ $tab === 'required' ? 'ring-red-200 hover:ring-red-300' : 'ring-slate-200 hover:ring-slate-300' }}"
+                         class="group flex flex-col rounded-2xl bg-white ring-1 shadow-sm transition duration-200 hover:shadow-lg animate-fade-up {{ $tab === 'required' ? 'ring-red-200 hover:ring-red-300' : 'ring-slate-200 hover:ring-slate-300' }}"
                          style="animation-delay: {{ $loop->index * 40 }}ms">
                     <div class="p-4 sm:p-5">
                         <div class="flex items-center justify-between gap-3">
@@ -59,20 +59,20 @@
                     <div class="mt-auto border-t border-slate-100 p-3 sm:p-4">
                         @if ($tab === 'required')
                             <a href="{{ route('police.vehicles.index', ['plate' => $vehicle->plate_number]) }}"
-                               class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-red-500 active:scale-[.98] transition">
+                               class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-red-500 transition">
                                 <x-icon name="lock" class="w-5 h-5" /> فتح ملف المركبة للحجز
                             </a>
                         @elseif ($tab === 'active')
                             @if ($due->isNotEmpty())
                                 <p class="text-center text-xs text-slate-500">سجّل سداد المخالفات أعلاه أولًا، ثم أفرج عن المركبة.</p>
                             @elseif ($imp->isForLicense())
-                                <a href="{{ route('police.vehicles.index', ['plate' => $vehicle->plate_number]) }}" class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-500 active:scale-[.98] transition">
+                                <a href="{{ route('police.vehicles.index', ['plate' => $vehicle->plate_number]) }}" class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-500 transition">
                                     <x-icon name="check" class="w-5 h-5" /> الإفراج (يتطلب رخصة المستلم)
                                 </a>
                             @else
                                 <form method="POST" action="{{ route('police.impoundments.release', $imp) }}" onsubmit="return confirm(@js('هل تريد الإفراج عن المركبة '.$vehicle->plate_number.'؟'))">
                                     @csrf
-                                    <button class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-500 active:scale-[.98] transition">
+                                    <button class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-500 transition">
                                         <x-icon name="check" class="w-5 h-5" /> الإفراج عن المركبة
                                     </button>
                                 </form>

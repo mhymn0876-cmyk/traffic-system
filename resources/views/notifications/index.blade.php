@@ -39,7 +39,7 @@
                     @unless ($n->read_at)
                         <span class="absolute inset-y-3 start-0 w-1 rounded-e bg-amber-400"></span>
                     @endunless
-                    <span class="flex w-10 h-10 shrink-0 items-center justify-center rounded-xl {{ $cls }} transition group-hover:scale-110"><x-icon :name="$icon" class="w-5 h-5" /></span>
+                    <span class="flex w-10 h-10 shrink-0 items-center justify-center rounded-xl {{ $cls }} transition"><x-icon :name="$icon" class="w-5 h-5" /></span>
                     <span class="min-w-0 flex-1">
                         <span class="flex items-center justify-between gap-2">
                             <span class="text-sm {{ $n->read_at ? 'font-semibold text-slate-700' : 'font-bold text-slate-900' }}">{{ $n->title }}</span>

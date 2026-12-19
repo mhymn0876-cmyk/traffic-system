@@ -39,7 +39,7 @@
                 <div x-data="{ open: false }" class="group">
                     <button type="button" @click="open = !open" :aria-expanded="open" @disabled($changes->isEmpty())
                             class="w-full flex items-center gap-3 px-4 sm:px-6 py-3 text-start transition hover:bg-slate-50 disabled:cursor-default">
-                        <span class="w-2.5 h-2.5 rounded-full shrink-0 {{ $tone }} transition group-hover:scale-150"></span>
+                        <span class="w-2.5 h-2.5 rounded-full shrink-0 {{ $tone }} transition"></span>
                         <span class="min-w-0 flex-1">
                             <span class="block text-sm"><b>{{ $log->user?->name ?? 'النظام' }}</b> — {{ $L::action($log->action) }}</span>
                             <span class="block text-xs text-slate-500">

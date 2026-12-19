@@ -89,7 +89,7 @@
                         <tr class="group transition hover:bg-slate-50 {{ $user->is_active ? '' : 'bg-red-50/40' }}">
                             <td class="px-4 lg:px-6 py-3">
                                 <div class="flex items-center gap-3">
-                                <span class="hidden lg:flex w-9 h-9 shrink-0 items-center justify-center rounded-full font-bold text-sm transition group-hover:scale-110 {{ ['citizen' => 'bg-blue-100 text-blue-700', 'police' => 'bg-purple-100 text-purple-700', 'admin' => 'bg-amber-100 text-amber-700'][$user->type] }}">{{ mb_substr($user->name, 0, 1) }}</span>
+                                <span class="hidden lg:flex w-9 h-9 shrink-0 items-center justify-center rounded-full font-bold text-sm transition {{ ['citizen' => 'bg-blue-100 text-blue-700', 'police' => 'bg-purple-100 text-purple-700', 'admin' => 'bg-amber-100 text-amber-700'][$user->type] }}">{{ mb_substr($user->name, 0, 1) }}</span>
                                 <div class="min-w-0">
                                 <div class="font-semibold text-slate-800">{{ $user->name }}</div>
                                 <div class="text-xs text-slate-500 text-right" dir="ltr">{{ $user->email }}</div>

@@ -13,9 +13,9 @@
         @foreach ($tabLabels as $key => [$label, $icon])
             <a href="{{ route('admin.reports.index', ['tab' => $key]) }}"
                @if ($tab === $key) aria-current="page" @endif
-               class="group inline-flex items-center gap-2 whitespace-nowrap rounded-xl px-4 py-2 text-sm font-semibold ring-1 ring-inset transition active:scale-95
+               class="group inline-flex items-center gap-2 whitespace-nowrap rounded-xl px-4 py-2 text-sm font-semibold ring-1 ring-inset transition
                       {{ $tab === $key ? 'bg-slate-900 text-white ring-slate-900 shadow' : 'bg-white text-slate-600 ring-slate-200 hover:ring-slate-300 hover:bg-slate-50' }}">
-                <x-icon :name="$icon" class="w-4 h-4 transition group-hover:scale-110" />
+                <x-icon :name="$icon" class="w-4 h-4 transition" />
                 {{ $label }}
                 <span class="rounded-full px-2 py-0.5 text-xs {{ $tab === $key ? 'bg-white/20' : 'bg-slate-100' }} {{ $key === 'new' && $counts['new'] ? ($tab === $key ? 'bg-red-500' : 'bg-red-100 text-red-700') : '' }}">{{ $counts[$key] }}</span>
             </a>
@@ -52,13 +52,13 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-3 sm:gap-4">
             @foreach ($reports as $report)
                 @php $late = $report->status === 'new' && $report->created_at->lt(now()->subHours(config('traffic.report_handling_reminder_hours'))); @endphp
-                <article class="group relative flex flex-col rounded-2xl bg-white ring-1 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg animate-fade-up {{ $late ? 'ring-red-200' : 'ring-slate-200 hover:ring-slate-300' }}"
+                <article class="group relative flex flex-col rounded-2xl bg-white ring-1 shadow-sm transition duration-200 hover:shadow-lg animate-fade-up {{ $late ? 'ring-red-200' : 'ring-slate-200 hover:ring-slate-300' }}"
                          style="animation-delay: {{ $loop->index * 40 }}ms">
                     @if ($late)
                         <span class="absolute top-0 inset-x-6 h-1 rounded-b bg-red-500"></span>
                     @endif
                     <div class="flex items-start gap-3 p-4 sm:p-5">
-                        <x-report-type-icon :type="$report->type" class="group-hover:scale-110 group-hover:-rotate-3" />
+                        <x-report-type-icon :type="$report->type" class="" />
                         <div class="min-w-0 flex-1">
                             <div class="flex items-start justify-between gap-2">
                                 <h3 class="font-bold text-slate-800">
@@ -88,12 +88,12 @@
                         @if ($report->status === 'new')
                             <form method="POST" action="{{ route('admin.reports.take', $report) }}" class="relative z-10 ms-auto">
                                 @csrf
-                                <button class="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-bold text-white hover:bg-amber-500 hover:text-slate-900 active:scale-95 transition">
+                                <button class="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-bold text-white hover:bg-amber-500 hover:text-slate-900 transition">
                                     <x-icon name="hand" class="w-4 h-4" /> استلام
                                 </button>
                             </form>
                         @else
-                            <x-icon name="chevron" class="ms-auto w-5 h-5 rotate-180 text-slate-300 transition group-hover:text-slate-600 group-hover:-translate-x-1" />
+                            <x-icon name="chevron" class="ms-auto w-5 h-5 rotate-180 text-slate-300 transition group-hover:text-slate-600" />
                         @endif
                     </div>
                 </article>

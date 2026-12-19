@@ -7,7 +7,7 @@
             <form method="GET" action="{{ route('police.vehicles.index') }}" class="flex w-full sm:w-auto gap-2">
                 <input name="plate" dir="ltr" placeholder="رقم اللوحة" required
                        class="w-full sm:w-40 rounded-xl border-0 bg-white/95 py-2.5 text-center font-mono font-bold tracking-wider text-slate-900 focus:ring-4 focus:ring-amber-400/50">
-                <button class="inline-flex items-center gap-2 whitespace-nowrap rounded-xl bg-amber-400 px-4 py-2.5 text-sm font-bold text-slate-900 shadow hover:bg-amber-300 active:scale-[.98] transition">
+                <button class="inline-flex items-center gap-2 whitespace-nowrap rounded-xl bg-amber-400 px-4 py-2.5 text-sm font-bold text-slate-900 shadow hover:bg-amber-300 transition">
                     <x-icon name="search" class="w-5 h-5" /> استعلام
                 </button>
             </form>
@@ -26,13 +26,13 @@
             <x-slot name="actions"><a href="{{ route('police.reports.index') }}" class="text-sm font-semibold text-slate-600 hover:text-slate-900">عرض الكل</a></x-slot>
             @forelse ($latestReports as $report)
                 <a href="{{ route('police.reports.show', $report) }}" class="group flex items-center gap-3 px-4 sm:px-6 py-3.5 border-b border-slate-100 last:border-0 hover:bg-slate-50 transition">
-                    <x-report-type-icon :type="$report->type" class="group-hover:scale-105" />
+                    <x-report-type-icon :type="$report->type" />
                     <span class="min-w-0 flex-1">
                         <span class="block font-semibold truncate">{{ \App\Support\Labels::reportType($report->type) }} · {{ $report->area }}</span>
                         <span class="block text-xs text-slate-500 truncate">{{ $report->location }}</span>
                     </span>
                     <span class="text-xs text-slate-400 whitespace-nowrap">{{ $report->updated_at->diffForHumans(null, true) }}</span>
-                    <x-icon name="chevron" class="w-5 h-5 rotate-180 text-slate-300 transition group-hover:text-slate-600 group-hover:-translate-x-1" />
+                    <x-icon name="chevron" class="w-5 h-5 rotate-180 text-slate-300 transition group-hover:text-slate-600" />
                 </a>
             @empty
                 <x-empty-state icon="check" title="لا توجد بلاغات بانتظارك" />

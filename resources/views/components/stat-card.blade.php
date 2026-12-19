@@ -17,11 +17,11 @@
 @endphp
 
 <{{ $tag }} @if($href) href="{{ $href }}" @endif style="animation-delay: {{ (int) $delay }}ms"
-    {{ $attributes->merge(['class' => 'group relative overflow-hidden flex items-center gap-3 sm:gap-4 rounded-2xl bg-white p-4 sm:p-5 ring-1 ring-slate-200 shadow-sm animate-fade-up transition duration-200 hover:-translate-y-1 hover:shadow-lg '.$c['ring']]) }}>
-    <span aria-hidden="true" class="pointer-events-none absolute -top-10 -start-10 w-28 h-28 rounded-full {{ $c['blob'] }} transition-transform duration-500 ease-out group-hover:scale-[1.7]"></span>
+    {{ $attributes->merge(['class' => 'group relative overflow-hidden flex items-center gap-3 sm:gap-4 rounded-2xl bg-white p-4 sm:p-5 ring-1 ring-slate-200 shadow-sm animate-fade-up transition duration-200 hover:shadow-lg '.$c['ring']]) }}>
+    <span aria-hidden="true" class="pointer-events-none absolute -top-10 -start-10 w-28 h-28 rounded-full {{ $c['blob'] }} transition-transform duration-500 ease-out"></span>
 
     @if ($icon)
-        <span class="relative hidden min-[400px]:flex w-11 h-11 sm:w-12 sm:h-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-lg {{ $c['icon'] }} transition duration-300 group-hover:scale-110 group-hover:-rotate-6">
+        <span class="relative hidden min-[400px]:flex w-11 h-11 sm:w-12 sm:h-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-lg {{ $c['icon'] }} transition duration-300 ">
             <x-icon :name="$icon" />
         </span>
     @endif
@@ -35,6 +35,6 @@
     </span>
 
     @if ($href)
-        <x-icon name="chevron" class="relative w-5 h-5 text-slate-300 rotate-180 transition duration-200 group-hover:text-slate-500 group-hover:-translate-x-1" />
+        <x-icon name="chevron" class="relative w-5 h-5 text-slate-300 rotate-180 transition duration-200 group-hover:text-slate-500" />
     @endif
 </{{ $tag }}>

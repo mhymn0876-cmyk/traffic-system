@@ -17,7 +17,7 @@
         <div class="relative flex flex-col sm:flex-row gap-2">
             <input id="plate" name="plate" value="{{ $vehicle?->plate_number ?? $plate }}" required @unless($vehicle) autofocus @endunless dir="ltr" autocomplete="off"
                    placeholder="5-100001" class="flex-1 rounded-xl border-0 py-3.5 text-center font-mono text-2xl font-bold tracking-widest focus:ring-4 focus:ring-amber-400/50">
-            <button class="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-400 px-6 py-3 font-bold text-slate-900 hover:bg-amber-300 active:scale-[.98] transition disabled:opacity-60" :disabled="busy">
+            <button class="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-400 px-6 py-3 font-bold text-slate-900 hover:bg-amber-300 transition disabled:opacity-60" :disabled="busy">
                 <x-icon name="search" class="w-5 h-5" />
                 <span x-text="busy ? 'جارٍ البحث...' : 'استعلام'">استعلام</span>
             </button>
@@ -51,7 +51,7 @@
                             <input name="receiver_license" value="{{ old('receiver_license') }}" dir="ltr" placeholder="رخصة المستلم" required
                                    class="rounded-xl border-0 py-2.5 text-center font-mono text-slate-900 focus:ring-4 focus:ring-white/40">
                         @endif
-                        <button class="rounded-xl bg-white px-5 py-2.5 font-bold text-red-700 hover:bg-red-50 active:scale-[.98] transition">الإفراج عن المركبة</button>
+                        <button class="rounded-xl bg-white px-5 py-2.5 font-bold text-red-700 hover:bg-red-50 transition">الإفراج عن المركبة</button>
                     </form>
                 </div>
                 <p class="mt-3 text-xs text-white/80">
@@ -81,7 +81,7 @@
                     @foreach (\App\Models\Vehicle::DOCUMENTS as $field => $label)
                         @php $st = $vehicle->documentStatus($field); $typeId = $types->firstWhere('name', config("traffic.document_violation_types.$field"))?->id; @endphp
                         <div class="group flex items-center gap-3 rounded-xl p-3 ring-1 transition hover:shadow-sm {{ $docTone[$st] }}">
-                            <span class="flex w-10 h-10 shrink-0 items-center justify-center rounded-lg bg-white ring-1 ring-slate-200 text-slate-600 transition group-hover:scale-110"><x-icon :name="$docIcon[$field]" class="w-5 h-5" /></span>
+                            <span class="flex w-10 h-10 shrink-0 items-center justify-center rounded-lg bg-white ring-1 ring-slate-200 text-slate-600 transition"><x-icon :name="$docIcon[$field]" class="w-5 h-5" /></span>
                             <div class="min-w-0 flex-1">
                                 <div class="flex items-center justify-between gap-2">
                                     <span class="font-bold text-slate-800">{{ $label }}</span>
@@ -94,7 +94,7 @@
                             </div>
                             @if ($st === 'expired' && ! $imp && $typeId)
                                 <button type="button" @click="$dispatch('pick-type', {{ $typeId }})"
-                                        class="shrink-0 rounded-lg bg-red-600 px-2.5 py-1.5 text-xs font-bold text-white hover:bg-red-500 active:scale-95 transition">مخالفة</button>
+                                        class="shrink-0 rounded-lg bg-red-600 px-2.5 py-1.5 text-xs font-bold text-white hover:bg-red-500 transition">مخالفة</button>
                             @endif
                         </div>
                     @endforeach
@@ -107,11 +107,11 @@
             <x-card title="من يقود المركبة؟" icon="id" x-data="{ other: {{ request('driver') === 'other' ? 'true' : 'false' }} }">
                 <div class="grid grid-cols-2 gap-2">
                     <a href="{{ route('police.vehicles.index', ['plate' => $vehicle->plate_number, 'driver' => 'owner']) }}"
-                       class="rounded-xl p-3 text-center text-sm font-bold ring-1 transition active:scale-95 {{ request('driver') === 'owner' ? 'bg-slate-900 text-white ring-slate-900' : 'ring-slate-200 hover:bg-slate-50' }}">
+                       class="rounded-xl p-3 text-center text-sm font-bold ring-1 transition {{ request('driver') === 'owner' ? 'bg-slate-900 text-white ring-slate-900' : 'ring-slate-200 hover:bg-slate-50' }}">
                         السائق هو المالك
                     </a>
                     <button type="button" @click="other = true"
-                            class="rounded-xl p-3 text-center text-sm font-bold ring-1 transition active:scale-95 {{ request('driver') === 'other' ? 'bg-slate-900 text-white ring-slate-900' : 'ring-slate-200 hover:bg-slate-50' }}">
+                            class="rounded-xl p-3 text-center text-sm font-bold ring-1 transition {{ request('driver') === 'other' ? 'bg-slate-900 text-white ring-slate-900' : 'ring-slate-200 hover:bg-slate-50' }}">
                         سائق آخر
                     </button>
                 </div>
@@ -160,7 +160,7 @@
                         <x-violation-status :status="$v->status" />
                         <form method="POST" action="{{ route('police.violations.pay', $v) }}" onsubmit="return confirm(@js('تأكيد تسجيل سداد '.number_format($v->type?->fine_amount).' دينار؟'))">
                             @csrf
-                            <button class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-500 active:scale-95 transition">تسجيل السداد</button>
+                            <button class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-500 transition">تسجيل السداد</button>
                         </form>
                     </div>
                 @endforeach
@@ -215,7 +215,7 @@
                             <span class="text-white/60">المخالفات المختارة:</span> <b x-text="picked.length">0</b>
                             <span class="text-white/60 ms-3">الإجمالي:</span> <b class="text-lg tabular-nums" x-text="total.toLocaleString('en') + ' دينار'">0</b>
                         </div>
-                        <button class="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-400 px-6 py-3 font-bold text-slate-900 hover:bg-amber-300 active:scale-[.98] transition disabled:opacity-50" :disabled="! picked.length">
+                        <button class="inline-flex items-center justify-center gap-2 rounded-xl bg-amber-400 px-6 py-3 font-bold text-slate-900 hover:bg-amber-300 transition disabled:opacity-50" :disabled="! picked.length">
                             <x-icon name="pencil" class="w-5 h-5" /> تحرير المخالفات
                         </button>
                     </div>
@@ -245,7 +245,7 @@
                                 <x-input-label for="imp_note" value="ملاحظة" />
                                 <x-text-input id="imp_note" name="note" placeholder="اختياري" />
                             </div>
-                            <button class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-3 font-bold text-white shadow hover:bg-red-500 active:scale-[.98] transition">
+                            <button class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-3 font-bold text-white shadow hover:bg-red-500 transition">
                                 <x-icon name="lock" class="w-5 h-5" /> حجز المركبة
                             </button>
                             <p class="text-xs text-slate-500">حرّر المخالفات أولًا إن وُجدت، لأنه لا يمكن تحرير مخالفة على مركبة محجوزة.</p>

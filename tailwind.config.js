@@ -18,8 +18,8 @@ export default {
             // حركة ظهور خفيفة للبطاقات عند فتح الصفحة
             keyframes: {
                 'fade-up': {
-                    '0%': { opacity: '0', transform: 'translateY(8px)' },
-                    '100%': { opacity: '1', transform: 'translateY(0)' },
+                    '0%': { opacity: '0' },
+                    '100%': { opacity: '1' },
                 },
                 'pulse-soft': {
                     '0%, 100%': { opacity: '1' },
@@ -27,7 +27,7 @@ export default {
                 },
             },
             animation: {
-                'fade-up': 'fade-up .45s ease-out both',
+                'fade-up': 'fade-up .2s ease-out both',
                 'pulse-soft': 'pulse-soft 2s ease-in-out infinite',
             },
         },

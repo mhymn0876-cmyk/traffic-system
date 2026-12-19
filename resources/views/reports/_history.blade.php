@@ -10,8 +10,8 @@
     @else
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
             @foreach ($report->attachments as $file)
-                <button type="button" @click="img = @js(Storage::url($file->file_path))" class="group relative aspect-video overflow-hidden rounded-xl ring-1 ring-slate-200">
-                    <img src="{{ Storage::url($file->file_path) }}" alt="صورة مرفقة {{ $loop->iteration }}" class="h-full w-full object-cover transition duration-300 group-hover:scale-110" loading="lazy">
+                <button type="button" @click="img = @js(asset('storage/'.$file->file_path))" class="group relative aspect-video overflow-hidden rounded-xl ring-1 ring-slate-200">
+                    <img src="{{ asset('storage/'.$file->file_path) }}" alt="صورة مرفقة {{ $loop->iteration }}" class="h-full w-full object-cover transition duration-300" loading="lazy">
                     <span class="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition flex items-center justify-center">
                         <x-icon name="eye" class="w-7 h-7 text-white opacity-0 group-hover:opacity-100 transition" />
                     </span>
@@ -29,7 +29,7 @@
     <ol class="relative ms-3 border-s-2 border-slate-100 space-y-5">
         @foreach ($report->statusHistory as $h)
             <li class="relative ps-6 group animate-fade-up" style="animation-delay: {{ $loop->index * 60 }}ms">
-                <span class="absolute -start-[9px] top-1 w-4 h-4 rounded-full ring-4 ring-white {{ $dotColors[$h->new_status] ?? 'bg-slate-400' }} transition group-hover:scale-125"></span>
+                <span class="absolute -start-[9px] top-1 w-4 h-4 rounded-full ring-4 ring-white {{ $dotColors[$h->new_status] ?? 'bg-slate-400' }} transition"></span>
                 <div class="flex flex-wrap items-center gap-2">
                     <span class="font-semibold">{{ $L::reportStatus($h->new_status) }}</span>
                     <span class="text-xs text-slate-400">{{ \Illuminate\Support\Carbon::parse($h->created_at)->format('Y-m-d H:i') }}</span>
