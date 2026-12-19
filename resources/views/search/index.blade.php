@@ -22,7 +22,7 @@
                        placeholder="رقم بلاغ أو مخالفة، أو رقم لوحة، أو رقم وطني{{ $isAdmin ? '، أو اسم مستخدم' : '' }}"
                        class="w-full rounded-xl border-0 py-3.5 ps-12 text-base shadow-inner focus:ring-4 focus:ring-amber-400/50">
             </div>
-            <button class="rounded-xl bg-amber-400 px-6 py-3 font-bold text-slate-900 hover:bg-amber-300 active:scale-[.98] transition">بحث</button>
+            <button class="rounded-xl bg-amber-400 px-6 py-3 font-bold text-slate-900 hover:bg-amber-300 transition">بحث</button>
         </div>
 
         <div class="relative mt-3 flex gap-2 overflow-x-auto pb-1">
@@ -66,7 +66,7 @@
                 @foreach ($results['reports'] as $r)
                     @php $url = $isAdmin ? route('admin.reports.show', $r) : (Route::has('police.reports.show') ? route('police.reports.show', $r) : null); @endphp
                     <a @if ($url) href="{{ $url }}" @endif class="group flex items-center gap-3 px-4 sm:px-6 py-3 border-b border-slate-100 last:border-0 {{ $url ? 'hover:bg-slate-50' : '' }} transition">
-                        <x-report-type-icon :type="$r->type" size="w-10 h-10" class="group-hover:scale-110" />
+                        <x-report-type-icon :type="$r->type" size="w-10 h-10" />
                         <span class="min-w-0 flex-1">
                             <span class="block font-semibold truncate">{{ $L::reportType($r->type) }} · {{ $r->area }}</span>
                             <span class="block text-xs text-slate-500"><span dir="ltr">{{ $r->reference_no }}</span> · {{ $r->created_at->format('Y-m-d') }}</span>
@@ -81,7 +81,7 @@
             <x-card title="المخالفات" :subtitle="$results['violations']->count().' نتيجة'" icon="warning" :padded="false">
                 @foreach ($results['violations'] as $v)
                     <a href="{{ route($isAdmin ? 'admin.violations.show' : 'police.violations.show', $v) }}" class="group flex items-center gap-3 px-4 sm:px-6 py-3 border-b border-slate-100 last:border-0 hover:bg-slate-50 transition">
-                        <span class="flex w-10 h-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600 ring-1 ring-amber-100 transition group-hover:scale-110"><x-icon name="warning" /></span>
+                        <span class="flex w-10 h-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600 ring-1 ring-amber-100 transition"><x-icon name="warning" /></span>
                         <span class="min-w-0 flex-1">
                             <span class="block font-semibold truncate">{{ $v->type?->name }}</span>
                             <span class="block text-xs text-slate-500">
@@ -115,7 +115,7 @@
             <x-card title="الحسابات" :subtitle="$results['users']->count().' نتيجة'" icon="users" :padded="false">
                 @foreach ($results['users'] as $u)
                     <a href="{{ route('admin.users.edit', $u) }}" class="group flex items-center gap-3 px-4 sm:px-6 py-3 border-b border-slate-100 last:border-0 hover:bg-slate-50 transition">
-                        <span class="flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-slate-800 font-bold text-white transition group-hover:scale-110">{{ mb_substr($u->name, 0, 1) }}</span>
+                        <span class="flex w-10 h-10 shrink-0 items-center justify-center rounded-full bg-slate-800 font-bold text-white transition">{{ mb_substr($u->name, 0, 1) }}</span>
                         <span class="min-w-0 flex-1">
                             <span class="block font-semibold truncate">{{ $u->name }}</span>
                             <span class="block text-xs text-slate-500" dir="ltr" style="text-align:right">{{ $u->email }}</span>

@@ -23,17 +23,17 @@
             <div class="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
                 @foreach ($periods as $key => $label)
                     <a href="{{ route('admin.stats.index', ['period' => $key]) }}"
-                       class="whitespace-nowrap rounded-xl px-4 py-2 text-sm font-semibold ring-1 ring-inset transition active:scale-95 {{ $period === $key ? 'bg-slate-900 text-white ring-slate-900 shadow' : 'bg-white text-slate-600 ring-slate-200 hover:bg-slate-50' }}">{{ $label }}</a>
+                       class="whitespace-nowrap rounded-xl px-4 py-2 text-sm font-semibold ring-1 ring-inset transition {{ $period === $key ? 'bg-slate-900 text-white ring-slate-900 shadow' : 'bg-white text-slate-600 ring-slate-200 hover:bg-slate-50' }}">{{ $label }}</a>
                 @endforeach
                 <button type="button" @click="custom = !custom"
-                        class="whitespace-nowrap rounded-xl px-4 py-2 text-sm font-semibold ring-1 ring-inset transition active:scale-95 {{ $period === 'custom' ? 'bg-slate-900 text-white ring-slate-900' : 'bg-white text-slate-600 ring-slate-200 hover:bg-slate-50' }}">فترة محددة</button>
+                        class="whitespace-nowrap rounded-xl px-4 py-2 text-sm font-semibold ring-1 ring-inset transition {{ $period === 'custom' ? 'bg-slate-900 text-white ring-slate-900' : 'bg-white text-slate-600 ring-slate-200 hover:bg-slate-50' }}">فترة محددة</button>
             </div>
 
             <div class="flex gap-2">
-                <a href="{{ route('admin.stats.export', $query) }}" class="flex-1 xl:flex-none inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-bold text-white shadow hover:bg-emerald-500 active:scale-95 transition">
+                <a href="{{ route('admin.stats.export', $query) }}" class="flex-1 xl:flex-none inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-bold text-white shadow hover:bg-emerald-500 transition">
                     <x-icon name="download" class="w-5 h-5" /> تصدير Excel
                 </a>
-                <button type="button" onclick="window.print()" class="flex-1 xl:flex-none inline-flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-bold text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50 active:scale-95 transition">
+                <button type="button" onclick="window.print()" class="flex-1 xl:flex-none inline-flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-bold text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50 transition">
                     <x-icon name="printer" class="w-5 h-5" /> طباعة
                 </button>
             </div>
@@ -183,7 +183,7 @@
         <x-card title="التحصيل" icon="check" class="lg:col-span-2">
             @php $pct = $kpi['fines_total'] ? round($kpi['fines_paid'] / $kpi['fines_total'] * 100) : 0; @endphp
             <div class="flex items-center gap-5">
-                <div class="relative w-28 h-28 shrink-0 rounded-full transition hover:scale-105" style="background: conic-gradient(#10b981 {{ $pct * 3.6 }}deg, #f1f5f9 0)">
+                <div class="relative w-28 h-28 shrink-0 rounded-full transition" style="background: conic-gradient(#10b981 {{ $pct * 3.6 }}deg, #f1f5f9 0)">
                     <div class="absolute inset-3 rounded-full bg-white flex flex-col items-center justify-center">
                         <span class="text-2xl font-bold tabular-nums">{{ $pct }}%</span>
                         <span class="text-[11px] text-slate-500">محصّل</span>
@@ -213,7 +213,7 @@
             @php $mx = max(1, $admins->max('handled')); @endphp
             @foreach ($admins as $row)
                 <div class="group flex items-center gap-3 px-4 sm:px-6 py-3 border-b border-slate-100 last:border-0 transition hover:bg-slate-50">
-                    <span class="flex w-9 h-9 shrink-0 items-center justify-center rounded-full bg-amber-100 font-bold text-amber-700 transition group-hover:scale-110">{{ mb_substr($row['user']->name, 0, 1) }}</span>
+                    <span class="flex w-9 h-9 shrink-0 items-center justify-center rounded-full bg-amber-100 font-bold text-amber-700 transition">{{ mb_substr($row['user']->name, 0, 1) }}</span>
                     <div class="flex-1 min-w-0">
                         <div class="flex justify-between text-sm">
                             <span class="font-semibold truncate">{{ $row['user']->name }}</span>
@@ -229,7 +229,7 @@
             @php $mx = max(1, $officers->max('violations')); @endphp
             @forelse ($officers as $row)
                 <div class="group flex items-center gap-3 px-4 sm:px-6 py-3 border-b border-slate-100 last:border-0 transition hover:bg-slate-50">
-                    <span class="flex w-9 h-9 shrink-0 items-center justify-center rounded-full bg-purple-100 font-bold text-purple-700 transition group-hover:scale-110">{{ mb_substr($row['user']->name, 0, 1) }}</span>
+                    <span class="flex w-9 h-9 shrink-0 items-center justify-center rounded-full bg-purple-100 font-bold text-purple-700 transition">{{ mb_substr($row['user']->name, 0, 1) }}</span>
                     <div class="flex-1 min-w-0">
                         <div class="flex justify-between text-sm gap-2">
                             <span class="font-semibold truncate">{{ $row['user']->name }} <span class="text-xs font-normal text-slate-400">{{ $row['user']->policeOfficer?->station }}</span></span>

@@ -37,7 +37,7 @@
                     $pct = $v->status === 'registered' ? max(0, min(100, round(now()->diffInMinutes($v->due_date, false) / $total * 100))) : 0;
                 @endphp
                 <a href="{{ route('driver.violations.show', $v) }}"
-                   class="group block rounded-2xl bg-white p-4 sm:p-5 ring-1 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md animate-fade-up {{ $v->status === 'expired' ? 'ring-red-200' : 'ring-slate-200 hover:ring-slate-300' }}"
+                   class="group block rounded-2xl bg-white p-4 sm:p-5 ring-1 shadow-sm transition duration-200 hover:shadow-md animate-fade-up {{ $v->status === 'expired' ? 'ring-red-200' : 'ring-slate-200 hover:ring-slate-300' }}"
                    style="animation-delay: {{ $loop->index * 40 }}ms">
                     <div class="flex flex-col sm:flex-row sm:items-center gap-3">
                         <x-plate :number="$v->vehicle?->plate_number" class="self-start group-hover:border-amber-500" />

@@ -14,10 +14,10 @@
     <x-hero :title="$greeting.'، '.Auth::user()->name"
             :subtitle="$stats['unhandled'] ? 'يوجد '.$stats['unhandled'].' بلاغ جديد بانتظار الاستلام.' : 'لا توجد بلاغات جديدة بانتظار الاستلام.'">
         <x-slot name="actions">
-            <a href="{{ route('admin.reports.index') }}" class="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-slate-900 shadow hover:bg-amber-50 active:scale-[.98] transition">
+            <a href="{{ route('admin.reports.index') }}" class="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-slate-900 shadow hover:bg-amber-50 transition">
                 <x-icon name="inbox" class="w-5 h-5" /> البلاغات الجديدة
             </a>
-            <a href="{{ route('admin.search') }}" class="inline-flex items-center gap-2 rounded-xl bg-white/10 px-4 py-2.5 text-sm font-bold text-white ring-1 ring-white/20 hover:bg-white/20 active:scale-[.98] transition">
+            <a href="{{ route('admin.search') }}" class="inline-flex items-center gap-2 rounded-xl bg-white/10 px-4 py-2.5 text-sm font-bold text-white ring-1 ring-white/20 hover:bg-white/20 transition">
                 <x-icon name="search" class="w-5 h-5" /> بحث
             </a>
         </x-slot>
@@ -55,7 +55,7 @@
 
             @forelse ($latestUnhandled as $report)
                 <div class="group flex items-center gap-3 px-4 sm:px-6 py-3.5 border-b border-slate-100 last:border-0 hover:bg-slate-50 transition">
-                    <x-report-type-icon :type="$report->type" class="group-hover:scale-105" />
+                    <x-report-type-icon :type="$report->type" />
                     <a href="{{ route('admin.reports.show', $report) }}" class="min-w-0 flex-1">
                         <span class="block font-semibold text-slate-800 truncate group-hover:text-slate-950">{{ \App\Support\Labels::reportType($report->type) }} · {{ $report->area }}</span>
                         <span class="block text-xs text-slate-500 truncate">{{ $report->location }}</span>
@@ -65,7 +65,7 @@
                     </span>
                     <form method="POST" action="{{ route('admin.reports.take', $report) }}">
                         @csrf
-                        <button class="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-2 text-xs sm:text-sm font-bold text-white hover:bg-amber-500 hover:text-slate-900 active:scale-95 transition">
+                        <button class="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-2 text-xs sm:text-sm font-bold text-white hover:bg-amber-500 hover:text-slate-900 transition">
                             <x-icon name="hand" class="w-4 h-4" /> استلام
                         </button>
                     </form>
@@ -113,7 +113,7 @@
         <x-card title="أكثر أنواع البلاغات" icon="document">
             @forelse ($byType as $type => $count)
                 <div class="group flex items-center gap-3 py-2">
-                    <x-report-type-icon :type="$type" size="w-9 h-9" class="group-hover:scale-110" />
+                    <x-report-type-icon :type="$type" size="w-9 h-9" />
                     <div class="flex-1 min-w-0">
                         <div class="flex justify-between text-sm mb-1">
                             <span class="font-semibold text-slate-700">{{ \App\Support\Labels::reportType($type) }}</span>

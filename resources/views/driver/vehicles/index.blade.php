@@ -16,8 +16,8 @@
     <div class="grid grid-cols-1 xl:grid-cols-5 gap-4 items-start">
         {{-- بطاقة الرخصة --}}
         <div class="xl:col-span-2">
-            <div class="group relative overflow-hidden rounded-2xl bg-gradient-to-bl from-blue-800 via-blue-700 to-sky-600 p-5 sm:p-6 text-white shadow-xl transition duration-300 hover:-translate-y-1 hover:shadow-2xl animate-fade-up">
-                <div aria-hidden="true" class="absolute -top-16 -end-16 w-56 h-56 rounded-full bg-white/10 transition-transform duration-500 group-hover:scale-125"></div>
+            <div class="group relative overflow-hidden rounded-2xl bg-gradient-to-bl from-blue-800 via-blue-700 to-sky-600 p-5 sm:p-6 text-white shadow-xl transition duration-300 hover:shadow-2xl animate-fade-up">
+                <div aria-hidden="true" class="absolute -top-16 -end-16 w-56 h-56 rounded-full bg-white/10 transition-transform duration-500"></div>
                 <div aria-hidden="true" class="absolute -bottom-20 -start-10 w-48 h-48 rounded-full bg-sky-300/20"></div>
                 <div class="relative flex items-start justify-between">
                     <div>
@@ -55,10 +55,10 @@
 
             @forelse ($vehicles as $vehicle)
                 @php $impounded = (bool) $vehicle->activeImpoundment; @endphp
-                <div class="group rounded-2xl bg-white p-4 sm:p-5 ring-1 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md animate-fade-up {{ $impounded ? 'ring-red-200' : 'ring-slate-200 hover:ring-slate-300' }}"
+                <div class="group rounded-2xl bg-white p-4 sm:p-5 ring-1 shadow-sm transition duration-200 hover:shadow-md animate-fade-up {{ $impounded ? 'ring-red-200' : 'ring-slate-200 hover:ring-slate-300' }}"
                      style="animation-delay: {{ $loop->index * 60 }}ms">
                     <div class="flex flex-col sm:flex-row sm:items-center gap-4">
-                        <span class="flex w-14 h-14 shrink-0 items-center justify-center rounded-2xl bg-slate-100 text-slate-600 transition group-hover:bg-blue-600 group-hover:text-white group-hover:scale-105"><x-icon name="truck" class="w-7 h-7" /></span>
+                        <span class="flex w-14 h-14 shrink-0 items-center justify-center rounded-2xl bg-slate-100 text-slate-600 transition group-hover:bg-blue-600 group-hover:text-white"><x-icon name="truck" class="w-7 h-7" /></span>
                         <div class="min-w-0 flex-1">
                             <div class="font-bold text-slate-800">{{ $vehicle->make }} {{ $vehicle->model }} <span class="font-normal text-slate-500">{{ $vehicle->manufacture_year }}</span></div>
                             <div class="text-sm text-slate-500">اللون: {{ $vehicle->color ?? '—' }}</div>

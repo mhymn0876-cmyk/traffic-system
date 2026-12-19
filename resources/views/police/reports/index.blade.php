@@ -14,9 +14,9 @@
     @else
         <div class="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-3 sm:gap-4">
             @foreach ($reports as $report)
-                <article class="group relative flex flex-col rounded-2xl bg-white ring-1 ring-slate-200 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg hover:ring-slate-300 animate-fade-up" style="animation-delay: {{ $loop->index * 40 }}ms">
+                <article class="group relative flex flex-col rounded-2xl bg-white ring-1 ring-slate-200 shadow-sm transition duration-200 hover:shadow-lg hover:ring-slate-300 animate-fade-up" style="animation-delay: {{ $loop->index * 40 }}ms">
                     <div class="flex items-start gap-3 p-4 sm:p-5">
-                        <x-report-type-icon :type="$report->type" class="group-hover:scale-110 group-hover:-rotate-3" />
+                        <x-report-type-icon :type="$report->type" class="" />
                         <div class="min-w-0 flex-1">
                             <div class="flex items-start justify-between gap-2">
                                 <h3 class="font-bold">
@@ -31,7 +31,7 @@
                     <div class="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-slate-100 px-4 sm:px-5 py-3 text-xs text-slate-500">
                         <span class="inline-flex items-center gap-1"><x-icon name="map" class="w-4 h-4" />{{ $report->area }} · {{ $report->location }}</span>
                         <span class="inline-flex items-center gap-1"><x-icon name="clock" class="w-4 h-4" />أُحيل {{ $report->updated_at->diffForHumans() }}</span>
-                        <x-icon name="chevron" class="ms-auto w-5 h-5 rotate-180 text-slate-300 transition group-hover:text-slate-600 group-hover:-translate-x-1" />
+                        <x-icon name="chevron" class="ms-auto w-5 h-5 rotate-180 text-slate-300 transition group-hover:text-slate-600" />
                     </div>
                 </article>
             @endforeach

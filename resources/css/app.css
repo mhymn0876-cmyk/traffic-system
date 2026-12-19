@@ -15,3 +15,14 @@
     *, *::before, *::after { animation: none !important; box-shadow: none !important; }
     @page { margin: 1.5cm; }
 }
+
+/* ثبات الواجهة: مكان شريط التمرير محجوز دائمًا، فما تتزحزحش الصفحة يمين ويسار
+   لما تنتقل من صفحة قصيرة لصفحة طويلة */
+html { scrollbar-gutter: stable; overflow-y: scroll; scroll-behavior: auto; }
+
+/* ظهور المحتوى بتلاشي خفيف فقط، بدون حركة وبدون تأخير متدرج */
+.animate-fade-up { animation-delay: 0s !important; }
+
+/* الضغط على الأزرار: تغيّر لون خفيف بدل التصغير أو الحركة */
+button:active, a:active, [role="button"]:active { transform: none; }
+button:not(:disabled):active, a.inline-flex:active { filter: brightness(.95); }

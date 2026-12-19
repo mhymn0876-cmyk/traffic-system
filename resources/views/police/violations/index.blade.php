@@ -7,7 +7,7 @@
         <x-tabs route="police.violations.index" :current="$tab" :counts="$counts" alert="expired"
                 :params="array_filter(['q' => request('q'), 'mine' => $mine ? 1 : null])"
                 :tabs="collect($tabs)->map(fn ($l, $k) => [$l, $icons[$k]])->all()" />
-        <a href="{{ route('police.vehicles.index') }}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white shadow hover:bg-amber-500 hover:text-slate-900 active:scale-95 transition">
+        <a href="{{ route('police.vehicles.index') }}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white shadow hover:bg-amber-500 hover:text-slate-900 transition">
             <x-icon name="pencil" class="w-5 h-5" /> تحرير مخالفة
         </a>
     </div>

@@ -85,9 +85,9 @@
         <h2 class="text-lg font-bold text-slate-800">كيف تستخدم النظام</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
             @foreach ($mySteps as [$icon, $title, $text])
-                <div class="group relative rounded-2xl bg-white p-5 ring-1 ring-slate-200 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg hover:ring-blue-200 animate-fade-up" style="animation-delay: {{ $loop->index * 70 }}ms">
+                <div class="group relative rounded-2xl bg-white p-5 ring-1 ring-slate-200 shadow-sm transition duration-200 hover:shadow-lg hover:ring-blue-200 animate-fade-up" style="animation-delay: {{ $loop->index * 70 }}ms">
                     <span class="absolute top-4 end-4 text-4xl font-black text-slate-100 transition group-hover:text-blue-100">{{ $loop->iteration }}</span>
-                    <span class="relative flex w-12 h-12 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-blue-700 text-white shadow-lg shadow-blue-500/30 transition group-hover:scale-110 group-hover:-rotate-6">
+                    <span class="relative flex w-12 h-12 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-blue-700 text-white shadow-lg shadow-blue-500/30 transition ">
                         <x-icon :name="$icon" />
                     </span>
                     <h3 class="relative mt-4 font-bold text-slate-800">{{ $title }}</h3>
@@ -138,7 +138,7 @@
                     'closed' => 'انتهى التعامل مع البلاغ.',
                 ] as $status => $meaning)
                     <li class="relative ps-6 group">
-                        <span class="absolute -start-[9px] top-1 w-4 h-4 rounded-full ring-4 ring-white transition group-hover:scale-125
+                        <span class="absolute -start-[9px] top-1 w-4 h-4 rounded-full ring-4 ring-white transition
                             {{ ['new' => 'bg-blue-500', 'under_review' => 'bg-amber-400', 'forwarded' => 'bg-purple-500', 'accepted' => 'bg-emerald-500', 'rejected' => 'bg-red-500', 'closed' => 'bg-slate-400'][$status] }}"></span>
                         <x-report-status :status="$status" />
                         <p class="text-sm text-slate-600 mt-1">{{ $meaning }}</p>
@@ -154,7 +154,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
             @foreach ($tips as [$icon, $title, $text, $color])
                 <div class="group flex items-start gap-4 rounded-2xl bg-white p-4 sm:p-5 ring-1 ring-slate-200 shadow-sm transition duration-200 hover:shadow-md hover:ring-slate-300 animate-fade-up" style="animation-delay: {{ $loop->index * 50 }}ms">
-                    <span class="flex w-12 h-12 shrink-0 items-center justify-center rounded-xl transition duration-200 group-hover:text-white group-hover:scale-110 {{ $tipColors[$color] }}">
+                    <span class="flex w-12 h-12 shrink-0 items-center justify-center rounded-xl transition duration-200 group-hover:text-white {{ $tipColors[$color] }}">
                         <x-icon :name="$icon" />
                     </span>
                     <div>
@@ -171,7 +171,7 @@
         <ul class="divide-y divide-slate-100">
             @forelse ($violationTypes as $type)
                 <li class="group flex items-center gap-3 px-4 sm:px-6 py-3 transition hover:bg-slate-50">
-                    <span class="flex w-9 h-9 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-600 transition group-hover:scale-110"><x-icon name="warning" class="w-5 h-5" /></span>
+                    <span class="flex w-9 h-9 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-600 transition"><x-icon name="warning" class="w-5 h-5" /></span>
                     <span class="flex-1 min-w-0">
                         <span class="block font-semibold text-slate-800">{{ $type->name }}</span>
                         @if ($type->description)<span class="block text-xs text-slate-500">{{ $type->description }}</span>@endif
