@@ -34,6 +34,7 @@ class DemoDataSeeder extends Seeder
             ['road_damage',       'طرابلس المركز', 'شارع عمر المختار قرب الجامع', 'حفرة كبيرة في وسط الطريق تسببت في أضرار للسيارات.', 190,  'new',          null,    null,    null],
             ['accident',          'تاجوراء',        'الطريق الساحلي، جزيرة الدوران', 'تصادم بين سيارتين دون إصابات، والطريق مغلق جزئيًا.', 25,   'new',          null,    null,    null],
             ['broken_signal',     'جنزور',          'تقاطع شارع الدراسات العليا',    'الإشارة الضوئية متوقفة عن العمل منذ الصباح.',                        70,   'new',          null,    null,    null],
+            ['obstacle',          'جنزور',          'الطريق الساحلي قرب جسر جنزور',  'حجارة وأتربة على الطريق بعد سقوط حمولة شاحنة.',                     40,   'new',          null,    null,    null],
             ['abandoned_vehicle', 'عين زارة',       'أمام مدرسة الشهداء',            'سيارة دون لوحات متوقفة منذ أكثر من أسبوع.',              600,  'under_review', $admin,  null,    null],
             ['accident',          'طرابلس المركز', 'شارع الجمهورية',                'حادث بين دراجة نارية وسيارة، يستدعي حضور دورية.',           1500, 'forwarded',    $admin,  $police, null],
             ['road_damage',       'سوق الجمعة',     'طريق الشط',                     'هبوط في الأسفلت على الجانب الأيمن.',                            3000, 'accepted',     $admin2, null,    'تم إبلاغ جهاز الطرق وجدولة الصيانة.'],
@@ -54,8 +55,15 @@ class DemoDataSeeder extends Seeder
             'forwarded' => 'أُحيل البلاغ إلى شرطي للنزول الميداني', 'closed' => 'أُغلق البلاغ',
         ];
 
-        foreach ($reports as [$type, $area, $location, $description, $minutes, $status, $handler, $officer, $decision]) {
+        // إحداثيات تقريبية لكل منطقة (لعرض الموقع على الخريطة)
+        $coords = [
+            'طرابلس المركز' => [32.8925, 13.1802], 'تاجوراء' => [32.8817, 13.3500], 'جنزور' => [32.8167, 13.0167],
+            'عين زارة' => [32.8000, 13.2500], 'سوق الجمعة' => [32.9000, 13.2333],
+        ];
+
+        foreach ($reports as $n => [$type, $area, $location, $description, $minutes, $status, $handler, $officer, $decision]) {
             $created = now()->subMinutes($minutes);
+            [$lat, $lng] = $coords[$area];
 
             $report = Report::create([
                 'reference_no'        => Report::nextReference(),
@@ -66,6 +74,8 @@ class DemoDataSeeder extends Seeder
                 'description'         => $description,
                 'area'                => $area,
                 'location'            => $location,
+                'latitude'            => $lat + 0.0013 * $n,
+                'longitude'           => $lng + 0.0011 * $n,
                 'occurred_at'         => $created->copy()->subMinutes(15),
                 'status'              => $status,
                 'decision_note'       => $decision,
@@ -167,9 +177,17 @@ class DemoDataSeeder extends Seeder
             return;
         }
 
-        $vehicles = collect(range(2, 7))->map(fn ($n) => Vehicle::firstOrCreate(['plate_number' => '5-20000'.$n], [
-            'owner_national_id' => '11990000000'.min($n, 5), 'make' => ['تويوتا', 'هيونداي', 'كيا', 'نيسان'][$n % 4],
-            'model' => ['كورولا', 'النترا', 'سبورتاج', 'صني'][$n % 4], 'color' => 'أسود', 'manufacture_year' => 2015 + $n, 'synced_at' => now(),
+        // المركبات التجريبية هي نفس مركبات منظومة التسجيل (نفس اللوحة والمالك والبيانات)، باش كل شي يكون متطابق.
+        // 5-100001 عليها مخالفتين ثابتتين فوق، و5-100006 تبقى نظيفة للتجربة (فحص وتأمين منتهيان).
+        $registry = [
+            ['5-100002', '119900000001', 'هيونداي', 'النترا', 'رمادي', 2015],
+            ['5-100003', '119900000002', 'كيا', 'سيراتو', 'أسود', 2021],
+            ['5-100004', '119900000004', 'نيسان', 'صني', 'أحمر', 2018],
+            ['5-100005', '119900000005', 'تويوتا', 'هايلكس', 'أبيض', 2020],
+            ['5-100007', '119900000005', 'شيفروليه', 'كروز', 'أزرق', 2016],
+        ];
+        $vehicles = collect($registry)->map(fn ($r) => Vehicle::firstOrCreate(['plate_number' => $r[0]], [
+            'owner_national_id' => $r[1], 'make' => $r[2], 'model' => $r[3], 'color' => $r[4], 'manufacture_year' => $r[5], 'synced_at' => now(),
         ]));
 
         for ($i = 0; $i < 35; $i++) {
@@ -201,12 +219,41 @@ class DemoDataSeeder extends Seeder
             ]);
         }
 
-        $licenseCase = Vehicle::where('plate_number', 'like', '5-2000%')->get()->first(fn ($v) => ! $v->isImpounded());
+        $licenseCase = $vehicles->first(fn ($v) => ! $v->isImpounded());
         if ($licenseCase) {
             Impoundment::create([
                 'vehicle_id' => $licenseCase->id, 'reason' => 'expired_license', 'driver_license_number' => 'LY-100003',
                 'impounded_at' => now()->subHours(5), 'location' => 'حظيرة مرور جنزور', 'status' => 'active',
                 'note' => 'أوقف السائق عند نقطة تفتيش ورخصته منتهية.',
+            ]);
+        }
+
+        $this->receipts($police);
+    }
+
+    // كل مخالفة مسددة تاخذ إيصال ومبلغ، ويتسجل في سجل الإجراءات أن شرطيًا غير محررها استلم المبلغ.
+    // من هذا تتعبى صفحة «الخزينة اليومية».
+    private function receipts($police): void
+    {
+        $paid = Violation::with('type')->where('status', 'paid')->whereNull('receipt_number')->orderBy('paid_at')->get();
+        $seq = [];
+
+        foreach ($paid as $v) {
+            $at = $v->paid_at ?? now();
+            $year = $at->year;
+            $seq[$year] = ($seq[$year] ?? (int) substr((string) Violation::where('receipt_number', 'like', "RC-$year-%")->max('receipt_number'), -6)) + 1;
+            $collector = $police->firstWhere('id', '!=', $v->officer_id) ?? $police->first();
+
+            $v->forceFill([
+                'receipt_number' => 'RC-'.$year.'-'.str_pad((string) $seq[$year], 6, '0', STR_PAD_LEFT),
+                'paid_amount'    => $v->type?->fine_amount ?? 0,
+            ])->saveQuietly();
+
+            DB::table('audit_logs')->insert([
+                'user_id' => $collector->id, 'action' => 'violation_paid', 'entity_type' => 'Violation', 'entity_id' => $v->id,
+                'old_values' => json_encode(['status' => 'registered']),
+                'new_values' => json_encode(['status' => 'paid', 'receipt_number' => $v->receipt_number, 'paid_amount' => $v->paid_amount], JSON_UNESCAPED_UNICODE),
+                'ip_address' => '127.0.0.1', 'created_at' => $at,
             ]);
         }
     }

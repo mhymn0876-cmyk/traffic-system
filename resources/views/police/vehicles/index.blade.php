@@ -1,5 +1,5 @@
 <x-app-layout>
-    <x-slot name="header">الاستعلام عن مركبة</x-slot>
+    <x-slot name="header">الاستعلام والبحث</x-slot>
 
     @php
         $docTone = ['valid' => 'ring-emerald-200 bg-emerald-50/50', 'soon' => 'ring-amber-200 bg-amber-50/60', 'expired' => 'ring-red-300 bg-red-50', 'unknown' => 'ring-slate-200 bg-slate-50'];
@@ -13,7 +13,7 @@
     <form method="GET" action="{{ route('police.vehicles.index') }}" x-data="{ busy: false }" @submit="busy = true"
           class="relative overflow-hidden rounded-2xl bg-gradient-to-l from-indigo-950 to-slate-800 p-4 sm:p-6 shadow-lg animate-fade-up">
         <div aria-hidden="true" class="absolute -top-16 -end-16 w-56 h-56 rounded-full bg-white/5"></div>
-        <label for="plate" class="relative block text-white font-bold mb-2">رقم لوحة المركبة</label>
+        <label for="plate" class="relative block text-white font-bold mb-2">رقم اللوحة أو الرقم المرجعي</label>
         <div class="relative flex flex-col sm:flex-row gap-2">
             <input id="plate" name="plate" value="{{ $vehicle?->plate_number ?? $plate }}" required @unless($vehicle) autofocus @endunless dir="ltr" autocomplete="off"
                    placeholder="5-100001" class="flex-1 rounded-xl border-0 py-3.5 text-center font-mono text-2xl font-bold tracking-widest focus:ring-4 focus:ring-amber-400/50">
@@ -22,7 +22,10 @@
                 <span x-text="busy ? 'جارٍ البحث...' : 'استعلام'">استعلام</span>
             </button>
         </div>
-        <p class="relative mt-2 text-xs text-white/60">تُجلب بيانات المركبة وأوراقها من منظومة تسجيل المركبات في كل استعلام.</p>
+        <div class="relative mt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs text-white/60">
+            <p>اكتب رقم اللوحة لفتح ملف المركبة، أو رقم مخالفة (VL-...) أو بلاغ (RP-...) لفتحه مباشرة.</p>
+            <a href="{{ route('police.search') }}" class="font-bold text-amber-300 hover:text-amber-200 whitespace-nowrap">بحث متقدم بالتاريخ والحالة ←</a>
+        </div>
     </form>
 
     @if ($error)
@@ -32,6 +35,16 @@
     @if ($vehicle)
         @if ($offline)
             <x-alert type="warning" class="flex items-start gap-3"><x-icon name="warning" class="w-5 h-5 shrink-0" />منظومة التسجيل لا تستجيب، والبيانات المعروضة محفوظة منذ {{ $vehicle->synced_at?->format('Y-m-d H:i') ?? '—' }}.</x-alert>
+        @endif
+
+        @if ($unregistered)
+            <section class="flex items-start gap-3 rounded-2xl bg-amber-50 p-4 sm:p-5 text-amber-900 ring-2 ring-amber-300">
+                <x-icon name="warning" class="w-6 h-6 shrink-0" />
+                <div class="text-sm">
+                    <h2 class="font-bold text-base">اللوحة غير مسجلة في منظومة تسجيل المركبات</h2>
+                    <p class="mt-1">البيانات المعروضة نسخة قديمة محفوظة في النظام منذ {{ $vehicle->synced_at?->format('Y-m-d') ?? '—' }}، وقد لا تكون صحيحة. لا يمكن تحرير مخالفة جديدة على هذه اللوحة، ولا الاعتماد على بيانات مالكها أو أوراقها. تحقق من أوراق المركبة يدويًا.</p>
+                </div>
+            </section>
         @endif
 
         {{-- حالة الحجز --}}
@@ -44,12 +57,16 @@
                         <p class="text-sm text-white/85">السبب: {{ $imp->reasonLabel() }} · {{ $imp->location }} · منذ {{ $imp->impounded_at->format('Y-m-d H:i') }}</p>
                         @if ($imp->driver_license_number)<p class="text-xs text-white/70">رخصة السائق وقت الحجز: <span dir="ltr">{{ $imp->driver_license_number }}</span></p>@endif
                     </div>
-                    <form method="POST" action="{{ route('police.impoundments.release', $imp) }}" class="flex flex-col sm:flex-row gap-2 lg:w-auto"
+                    <form method="POST" action="{{ route('police.impoundments.release', $imp) }}" class="flex flex-col sm:flex-row sm:items-end gap-2 lg:w-auto"
                           onsubmit="return confirm(@js('هل تريد الإفراج عن المركبة '.$vehicle->plate_number.'؟'))">
                         @csrf
                         @if ($imp->isForLicense())
-                            <input name="receiver_license" value="{{ old('receiver_license') }}" dir="ltr" placeholder="رخصة المستلم" required
-                                   class="rounded-xl border-0 py-2.5 text-center font-mono text-slate-900 focus:ring-4 focus:ring-white/40">
+                            <label class="flex flex-col gap-1">
+                                <span class="text-xs font-semibold text-white/85">رقم رخصة من سيستلم المركبة</span>
+                                <input name="receiver_license" value="{{ old('receiver_license') }}" dir="ltr" placeholder="LY-000000" required
+                                       aria-label="رقم رخصة من سيستلم المركبة"
+                                       class="rounded-xl border-0 py-2.5 text-center font-mono uppercase text-slate-900 placeholder:font-sans placeholder:normal-case placeholder:text-slate-400 focus:ring-4 focus:ring-white/40">
+                            </label>
                         @endif
                         <button class="rounded-xl bg-white px-5 py-2.5 font-bold text-red-700 hover:bg-red-50 transition">الإفراج عن المركبة</button>
                     </form>
@@ -106,10 +123,15 @@
             {{-- السائق --}}
             <x-card title="من يقود المركبة؟" icon="id" x-data="{ other: {{ request('driver') === 'other' ? 'true' : 'false' }} }">
                 <div class="grid grid-cols-2 gap-2">
+                    @if ($unregistered)
+                        {{-- المالك المحفوظ عندنا ما نعتمدوش عليه لأن اللوحة مش في المنظومة --}}
+                        <span class="rounded-xl p-3 text-center text-sm font-bold ring-1 ring-slate-200 bg-slate-50 text-slate-400 cursor-not-allowed" title="المالك غير معروف لأن اللوحة غير مسجلة في المنظومة">السائق هو المالك</span>
+                    @else
                     <a href="{{ route('police.vehicles.index', ['plate' => $vehicle->plate_number, 'driver' => 'owner']) }}"
                        class="rounded-xl p-3 text-center text-sm font-bold ring-1 transition {{ request('driver') === 'owner' ? 'bg-slate-900 text-white ring-slate-900' : 'ring-slate-200 hover:bg-slate-50' }}">
                         السائق هو المالك
                     </a>
+                    @endif
                     <button type="button" @click="other = true"
                             class="rounded-xl p-3 text-center text-sm font-bold ring-1 transition {{ request('driver') === 'other' ? 'bg-slate-900 text-white ring-slate-900' : 'ring-slate-200 hover:bg-slate-50' }}">
                         سائق آخر
@@ -158,10 +180,15 @@
                             <span class="block text-xs text-slate-500"><span dir="ltr">{{ $v->reference_no }}</span> · {{ $v->occurred_at->format('Y-m-d') }} · {{ number_format($v->type?->fine_amount) }} دينار</span>
                         </a>
                         <x-violation-status :status="$v->status" />
-                        <form method="POST" action="{{ route('police.violations.pay', $v) }}" onsubmit="return confirm(@js('تأكيد تسجيل سداد '.number_format($v->type?->fine_amount).' دينار؟'))">
-                            @csrf
-                            <button class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-500 transition">تسجيل السداد</button>
-                        </form>
+                        @if ((int) $v->officer_id === (int) auth()->id())
+                            {{-- اللي حرر المخالفة ما يسجلش سدادها --}}
+                            <span class="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-500" title="لا يمكنك تسجيل سداد مخالفة حررتها بنفسك">حررتها أنت</span>
+                        @else
+                            <form method="POST" action="{{ route('police.violations.pay', $v) }}" onsubmit="return confirm(@js('تأكيد استلام '.number_format($v->type?->fine_amount).' دينار نقدًا؟'))">
+                                @csrf
+                                <button class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-500 transition">تسجيل السداد</button>
+                            </form>
+                        @endif
                     </div>
                 @endforeach
             </x-card>
@@ -170,21 +197,39 @@
         {{-- الإجراءات --}}
         @unless ($imp)
             <div class="grid grid-cols-1 xl:grid-cols-3 gap-4 items-start">
-                {{-- تحرير مخالفة أو أكثر --}}
+                {{-- تحرير مخالفة أو أكثر (ممنوع على لوحة غير مسجلة في المنظومة) --}}
+                @if ($unregistered)
+                <x-card title="تحرير مخالفة" icon="pencil" class="xl:col-span-2">
+                    <x-empty-state icon="ban" title="لا يمكن تحرير مخالفة على هذه اللوحة" text="اللوحة غير مسجلة في منظومة تسجيل المركبات." />
+                </x-card>
+                @else
                 <form method="POST" action="{{ route('police.violations.store') }}" id="violation-form" class="xl:col-span-2"
-                      x-data="{ picked: @js(array_map('intval', old('violation_type_ids', $suggested))), fines: @js($types->pluck('fine_amount', 'id')),
+                      x-data="{ picked: @js(array_values(array_diff(array_map('intval', old('violation_type_ids', $suggested)), array_keys($locked)))), fines: @js($types->pluck('fine_amount', 'id')),
                                 get total() { return this.picked.reduce((s, id) => s + Number(this.fines[id] || 0), 0) } }"
                       @pick-type.window="if (! picked.includes($event.detail)) picked.push($event.detail); $el.scrollIntoView({ behavior: 'smooth' })">
                     @csrf
                     <input type="hidden" name="vehicle_id" value="{{ $vehicle->id }}">
+                    <input type="hidden" name="driver" value="{{ $license['who'] ?? '' }}">
                     <x-card title="تحرير مخالفة" subtitle="يمكن اختيار أكثر من نوع، وتُسجَّل مخالفة منفصلة لكل نوع." icon="pencil">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             @foreach ($types as $t)
+                                @if (isset($locked[$t->id]))
+                                    {{-- نوع مقفول: الورقة أو الرخصة سارية --}}
+                                    <div class="flex items-center gap-3 rounded-xl p-3 ring-1 ring-slate-200 bg-slate-50 text-slate-400 cursor-not-allowed" title="{{ $locked[$t->id] }}" data-locked>
+                                        <input type="checkbox" disabled class="rounded border-slate-300">
+                                        <span class="flex-1 min-w-0">
+                                            <span class="block text-sm font-semibold">{{ $t->name }}</span>
+                                            <span class="block text-xs text-emerald-700">{{ $locked[$t->id] }}</span>
+                                        </span>
+                                        <span class="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-bold tabular-nums">{{ number_format($t->fine_amount) }} دينار</span>
+                                    </div>
+                                @else
                                 <label class="group flex cursor-pointer items-center gap-3 rounded-xl p-3 ring-1 ring-slate-200 transition hover:ring-slate-300 hover:bg-slate-50 has-[:checked]:ring-2 has-[:checked]:ring-amber-500 has-[:checked]:bg-amber-50">
                                     <input type="checkbox" name="violation_type_ids[]" value="{{ $t->id }}" x-model.number="picked" class="rounded text-amber-500 focus:ring-amber-400">
                                     <span class="flex-1 text-sm font-semibold">{{ $t->name }}</span>
                                     <span class="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-bold tabular-nums transition group-hover:bg-white">{{ number_format($t->fine_amount) }} دينار</span>
                                 </label>
+                                @endif
                             @endforeach
                         </div>
                         <x-input-error :messages="$errors->get('violation_type_ids')" />
@@ -197,7 +242,8 @@
                             </div>
                             <div>
                                 <x-input-label for="occurred_at" value="وقت المخالفة" required />
-                                <x-text-input id="occurred_at" name="occurred_at" type="datetime-local" :value="old('occurred_at', now()->format('Y-m-d\TH:i'))" :max="now()->format('Y-m-d\TH:i')" />
+                                <x-text-input id="occurred_at" name="occurred_at" type="datetime-local" :value="old('occurred_at', now()->format('Y-m-d\TH:i'))" :max="now()->format('Y-m-d\TH:i')" :min="now()->subDays(7)->format('Y-m-d\TH:i')" />
+                                <p class="mt-1 text-xs text-slate-500">مهلة السداد {{ config('traffic.violation_payment_days', 3) }} أيام من وقت المخالفة. إذا انقضت تُسجَّل المخالفة منتهية المدة.</p>
                                 <x-input-error :messages="$errors->get('occurred_at')" />
                             </div>
                             <div>
@@ -220,6 +266,7 @@
                         </button>
                     </div>
                 </form>
+                @endif
 
                 {{-- الحجز --}}
                 <x-card title="حجز المركبة" icon="lock" class="{{ $reasons ? 'ring-2 ring-red-300' : '' }}">

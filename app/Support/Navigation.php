@@ -21,15 +21,16 @@ class Navigation
                 ['admin.users.index',   'المستخدمون',     'users',          true],
                 ['admin.stats.index',   'التقارير',       'chart',          false],
                 ['admin.search',        'البحث',          'search',         false],
+                ['admin.treasury.index', 'خزائن الشرطة',  'cash',           false],
                 ['admin.audit.index',   'سجل الإجراءات',  'clipboard',      false],
             ],
             'police' => [
                 ['police.dashboard',          'الرئيسية',          'home',     true],
                 ['police.reports.index',      'البلاغات المحالة', 'inbox',    true, 'البلاغات'],
-                ['police.vehicles.index',     'الاستعلام عن مركبة', 'truck',   true, 'استعلام'],
-                ['police.violations.index',   'المخالفات',         'warning',  false],
-                ['police.impoundments.index', 'الحجز',             'lock',     false],
-                ['police.search',             'البحث',             'search',   false],
+                // الاستعلام والبحث: خانة وحدة تقبل رقم اللوحة أو الرقم المرجعي، ومنها البحث المتقدم
+                ['police.vehicles.index',     'الاستعلام والبحث',  'search',   true, 'استعلام', ['police.vehicles.*', 'police.search']],
+                // السجلات: المخالفات والحجز والخزينة اليومية في صفحة وحدة بأقسام
+                ['police.violations.index',   'السجلات',           'clipboard', false, null, ['police.violations.*', 'police.impoundments.*', 'police.treasury.*']],
             ],
             default => array_merge(
                 [
@@ -61,12 +62,14 @@ class Navigation
             'primary'   => $i[3],
             'available' => Route::has($i[0]),
             'url'       => Route::has($i[0]) ? route($i[0]) : null,
-            'active'    => request()->routeIs($i[0], self::group($i[0])),
+            // العنصر السادس (اختياري): صفحات إضافية يكون فيها العنصر نشط
+            'active'    => request()->routeIs($i[0], self::group($i[0]), ...($i[5] ?? [])),
+            'also'      => $i[5] ?? [],
         ], $items);
 
         // لو فيه عنصر يطابق الصفحة الحالية بالضبط (مثلًا «تحرير مخالفة»)، هو بس اللي يتعلّم نشط
         if (collect($list)->contains(fn ($i) => request()->routeIs($i['route']))) {
-            $list = array_map(fn ($i) => ['active' => request()->routeIs($i['route'])] + $i, $list);
+            $list = array_map(fn ($i) => ['active' => request()->routeIs($i['route'], ...$i['also'])] + $i, $list);
         }
 
         return $list;

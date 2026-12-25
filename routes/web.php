@@ -3,14 +3,17 @@
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Admin\StatsController;
+use App\Http\Controllers\Admin\TreasuryController as AdminTreasuryController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\ViolationController as AdminViolationController;
 use App\Http\Controllers\Police\ImpoundmentController;
 use App\Http\Controllers\Police\ReportController as PoliceReportController;
+use App\Http\Controllers\Police\TreasuryController as PoliceTreasuryController;
 use App\Http\Controllers\Police\VehicleController as PoliceVehicleController;
 use App\Http\Controllers\Police\ViolationController as PoliceViolationController;
 use App\Http\Controllers\Citizen\IdentityController;
 use App\Http\Controllers\Citizen\ReportController as CitizenReportController;
+use App\Http\Controllers\CronController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Driver\VehicleController as DriverVehicleController;
 use App\Http\Controllers\Driver\ViolationController as DriverViolationController;
@@ -86,6 +89,10 @@ Route::middleware(['auth', 'type:police'])->prefix('police')->name('police.')->g
     Route::post('/violations', [PoliceViolationController::class, 'store'])->name('violations.store');
     Route::get('/violations/{violation}', [PoliceViolationController::class, 'show'])->name('violations.show');
     Route::post('/violations/{violation}/pay', [PoliceViolationController::class, 'pay'])->name('violations.pay');
+    Route::get('/violations/{violation}/receipt', [PoliceViolationController::class, 'receipt'])->name('violations.receipt');
+
+    // الخزينة اليومية (السداد نقدًا فقط)
+    Route::get('/treasury', [PoliceTreasuryController::class, 'index'])->name('treasury.index');
 
     // FR-12 الحجز والإفراج
     Route::get('/impoundments', [ImpoundmentController::class, 'index'])->name('impoundments.index');
@@ -112,6 +119,7 @@ Route::middleware(['auth', 'type:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/reports/{report}', [AdminReportController::class, 'show'])->name('reports.show');
     Route::post('/reports/{report}/take', [AdminReportController::class, 'take'])->name('reports.take');
     Route::post('/reports/{report}/forward', [AdminReportController::class, 'forward'])->name('reports.forward');
+    Route::post('/reports/{report}/public-works', [AdminReportController::class, 'publicWorks'])->name('reports.public-works');
     Route::post('/reports/{report}/decide', [AdminReportController::class, 'decide'])->name('reports.decide');
     Route::post('/reports/{report}/close', [AdminReportController::class, 'close'])->name('reports.close');
 
@@ -122,6 +130,9 @@ Route::middleware(['auth', 'type:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/violations/{violation}', [AdminViolationController::class, 'show'])->name('violations.show');
     Route::post('/violations/{violation}/cancel', [AdminViolationController::class, 'cancel'])->name('violations.cancel');
 
+    // الاطلاع على خزائن الشرطة اليومية (قراءة فقط)
+    Route::get('/treasury', [AdminTreasuryController::class, 'index'])->name('treasury.index');
+
     // التقارير والإحصائيات
     Route::get('/stats', [StatsController::class, 'index'])->name('stats.index');
     Route::get('/stats/export', [StatsController::class, 'export'])->name('stats.export');
@@ -131,3 +142,7 @@ Route::middleware(['auth', 'type:admin'])->prefix('admin')->name('admin.')->grou
 });
 
 require __DIR__.'/auth.php';
+
+// تشغيل الأوامر برابط محمي (للاستضافة بدون SSH). معطّل ما لم يُضبط CRON_TOKEN في .env
+Route::get('/cron/{token}/{task?}', CronController::class)
+    ->middleware('throttle:10,1')->where('task', '[a-z-]+')->name('cron');

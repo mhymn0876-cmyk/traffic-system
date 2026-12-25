@@ -18,8 +18,8 @@
                 @php
                     $msg = [
                         'new'          => ['بلاغك بانتظار أن يستلمه أحد مدراء النظام.', 'blue'],
-                        'under_review' => ['يدرس مدير النظام بلاغك حاليًا.', 'amber'],
-                        'forwarded'    => ['أُحيل بلاغك إلى شرطي المنطقة للنزول الميداني.', 'purple'],
+                        'under_review' => [$report->public_works_referred_at ? 'أُحيل بلاغك إلى '.config('traffic.public_works_name').' لإجراء الصيانة.' : 'يدرس مدير النظام بلاغك حاليًا.', 'amber'],
+                        'forwarded'    => [$report->public_works_referred_at ? 'أُحيل بلاغك إلى المرور و'.config('traffic.public_works_name').'.' : 'أُحيل بلاغك إلى شرطي المنطقة للنزول الميداني.', 'purple'],
                         'accepted'     => ['تم قبول بلاغك والتعامل معه. شكرًا لمساهمتك.', 'green'],
                         'rejected'     => ['تم رفض البلاغ، والسبب مذكور في التفاصيل.', 'red'],
                         'closed'       => ['انتهى التعامل مع بلاغك وأُغلق.', 'slate'],

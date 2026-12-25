@@ -27,7 +27,8 @@ class ReportController extends Controller
         $tabs = [
             'new'       => fn ($q) => $q->unhandled(),
             'mine'      => fn ($q) => $q->where('handled_by', $adminId)->whereIn('status', ['under_review', 'accepted', 'rejected'])->whereNull('assigned_officer_id'),
-            'forwarded' => fn ($q) => $q->where('status', 'forwarded'),
+            'forwarded' => fn ($q) => $q->where(fn ($w) => $w->where('status', 'forwarded')
+                ->orWhere(fn ($x) => $x->where('status', 'under_review')->whereNotNull('public_works_referred_at'))),
             'done'      => fn ($q) => $q->whereIn('status', ['accepted', 'rejected', 'closed']),
             'all'       => fn ($q) => $q,
         ];
@@ -76,7 +77,7 @@ class ReportController extends Controller
             $this->handling->take($report, $request->user()->admin);
 
             return redirect()->route('admin.reports.show', $report)
-                ->with('success', 'تم استلام البلاغ. يمكنك الآن اتخاذ القرار فيه أو إحالته إلى شرطي.');
+                ->with('success', 'تم استلام البلاغ. أحِله الآن إلى المرور أو إلى الأشغال العامة.');
         }, $report);
     }
 
@@ -101,12 +102,45 @@ class ReportController extends Controller
         }, $report);
     }
 
+    // الإحالة إلى الأشغال العامة، ومع المرور لو اختار المدير «إحالة للمرور أيضًا»
+    public function publicWorks(Request $request, Report $report): RedirectResponse
+    {
+        $data = $request->validate([
+            'also_police' => ['nullable', 'boolean'],
+            'officer_id'  => ['required_if:also_police,1', 'nullable', Rule::exists('police_officers', 'user_id')],
+            'note'        => ['nullable', 'string', 'max:500'],
+        ], ['officer_id.required_if' => 'اختر الشرطي الذي يُحال إليه البلاغ.'], ['officer_id' => 'الشرطي']);
+
+        $officer = null;
+        if ($request->boolean('also_police')) {
+            $officer = PoliceOfficer::with('user')->findOrFail($data['officer_id']);
+            if (! $officer->user->is_active) {
+                return back()->with('error', 'حساب هذا الشرطي موقوف. اختر شرطيًا آخر.');
+            }
+        }
+
+        return $this->attempt(function () use ($request, $report, $officer, $data) {
+            $this->handling->referToPublicWorks($report, $request->user()->admin, $officer, $data['note'] ?? null);
+            $pw = config('traffic.public_works_name');
+
+            return redirect()->route('admin.reports.show', $report)->with('success', $officer
+                ? "تمت إحالة البلاغ إلى {$pw} وإلى الشرطي {$officer->user->name}."
+                : "تمت إحالة البلاغ إلى {$pw}. بعد انتهاء الصيانة اتخذ القرار وأغلق البلاغ.");
+        }, $report);
+    }
+
     public function decide(Request $request, Report $report): RedirectResponse
     {
         $data = $request->validate([
             'decision' => ['required', Rule::in(['accepted', 'rejected'])],
             'note'     => ['required', 'string', 'max:1000'],
         ], ['note.required' => 'اكتب سبب القرار، فهو يُرسل إلى المواطن.'], ['decision' => 'القرار']);
+
+        // المدير لا يعالج البلاغ بنفسه: يحيله للمرور أو للأشغال العامة.
+        // يقرر فقط في البلاغ المحال إلى الأشغال العامة وحدها، بعد انتهاء الصيانة.
+        if (! $report->public_works_referred_at) {
+            return redirect()->route('admin.reports.show', $report)->with('error', 'أحِل البلاغ إلى المرور أو إلى الأشغال العامة أولًا.');
+        }
 
         return $this->attempt(function () use ($request, $report, $data) {
             $this->handling->decide($report, $data['decision'], $data['note'], $request->user());

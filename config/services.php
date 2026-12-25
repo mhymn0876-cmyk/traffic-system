@@ -35,6 +35,11 @@ return [
         ],
     ],
 
+    // رابط تشغيل الأوامر للاستضافات اللي ما فيهاش SSH (CronController)
+    'cron' => [
+        'token' => env('CRON_TOKEN', ''),
+    ],
+
     // منظومة تسجيل المركبات (مشروع vehicle-registry)
     'registry' => [
         'url'     => env('REGISTRY_URL', 'http://127.0.0.1:8001'),

@@ -28,7 +28,7 @@ class VehicleLookup
         return strtoupper($plate);
     }
 
-    // يرجع [المركبة أو null، جُلبت لأول مرة؟، المنظومة لا تستجيب؟، اسم المالك في المنظومة]
+    // يرجع [المركبة أو null، جُلبت لأول مرة؟، المنظومة لا تستجيب؟، اسم المالك في المنظومة، غير مسجلة في المنظومة؟]
     public function find(string $plate): array
     {
         $plate = self::normalize($plate);
@@ -38,13 +38,14 @@ class VehicleLookup
             $data = $this->registry->vehicle($plate);
         } catch (RegistryUnavailable $e) {
             if ($local) {
-                return [$local, false, true, null];
+                return [$local, false, true, null, false];
             }
             throw $e;
         }
 
         if (! $data) {
-            return [$local, false, false, null]; // غير مسجلة في المنظومة
+            // المنظومة ردت إن اللوحة مش موجودة. لو عندنا نسخة قديمة نرجعها مع علامة «غير مسجلة» باش الصفحة تحذّر
+            return [$local, false, false, null, true];
         }
 
         $vehicle = Vehicle::updateOrCreate(['plate_number' => $data['plate_number']], [
@@ -63,6 +64,6 @@ class VehicleLookup
             'synced_at'           => now(),
         ]);
 
-        return [$vehicle, ! $local, false, $data['owner']['full_name'] ?? null];
+        return [$vehicle, ! $local, false, $data['owner']['full_name'] ?? null, false];
     }
 }

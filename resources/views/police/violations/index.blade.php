@@ -1,5 +1,7 @@
 <x-app-layout>
-    <x-slot name="header">المخالفات</x-slot>
+    <x-slot name="header">السجلات</x-slot>
+
+    <x-records-nav current="violations" />
 
     @php $icons = ['registered' => 'clock', 'expired' => 'warning', 'paid' => 'check', 'cancelled' => 'x-circle', 'all' => 'document']; @endphp
 

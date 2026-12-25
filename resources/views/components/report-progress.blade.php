@@ -2,17 +2,20 @@
 @props(['report', 'compact' => false])
 @php
     $history  = $report->relationLoaded('statusHistory') ? $report->statusHistory : collect();
-    $forwarded = $report->status === 'forwarded' || $history->contains('new_status', 'forwarded') || $report->assigned_officer_id;
+    $works = $report->public_works_referred_at !== null;
+    $police = $report->status === 'forwarded' || $history->contains('new_status', 'forwarded') || $report->assigned_officer_id;
+    $forwarded = $police || $works;
     $steps = array_values(array_filter([
         ['new', 'أُرسل'],
         ['under_review', 'قيد المراجعة'],
-        $forwarded ? ['forwarded', 'لدى الشرطي'] : null,
+        $forwarded ? ['forwarded', $works && $police ? 'المرور والأشغال' : ($works ? 'الأشغال العامة' : 'لدى الشرطي')] : null,
         ['decision', in_array($report->status, ['rejected']) || ($report->status === 'closed' && $history->contains('new_status', 'rejected')) ? 'رُفض' : 'القرار'],
         ['closed', 'أُغلق'],
     ]));
     $order = ['new' => 0, 'under_review' => 1, 'forwarded' => 2, 'accepted' => 3, 'rejected' => 3, 'closed' => 4];
     $pos = ['new' => 0, 'under_review' => 1, 'forwarded' => 2, 'decision' => 3, 'closed' => 4];
     $current = $order[$report->status] ?? 0;
+    if ($works && $report->status === 'under_review') $current = 2; // محال للأشغال العامة ولسه عند المدير
     $rejected = $report->status === 'rejected' || ($report->status === 'closed' && $history->contains('new_status', 'rejected'));
 @endphp
 <ol {{ $attributes->merge(['class' => 'flex items-center w-full']) }}>

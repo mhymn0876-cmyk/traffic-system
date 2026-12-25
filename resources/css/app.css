@@ -26,3 +26,6 @@ html { scrollbar-gutter: stable; overflow-y: scroll; scroll-behavior: auto; }
 /* الضغط على الأزرار: تغيّر لون خفيف بدل التصغير أو الحركة */
 button:active, a:active, [role="button"]:active { transform: none; }
 button:not(:disabled):active, a.inline-flex:active { filter: brightness(.95); }
+
+/* الطباعة (كشف الخزينة): نخفي الأزرار والنماذج */
+@media print { .no-print { display: none !important; } }

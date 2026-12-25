@@ -59,6 +59,7 @@
                         ['shield', 'الشرطي المحرر', $violation->officer?->user?->name.' · '.$violation->officer?->badge_number],
                         ['id', 'رخصة السائق', $violation->driver_license_number ?? 'غير مسجلة'],
                         ['check', 'السداد', $violation->paid_at ? $violation->paid_at->format('Y-m-d H:i') : 'لم يتم بعد'],
+                        ...($violation->receipt_number ? [['document', 'رقم الإيصال', $violation->receipt_number.' · '.number_format((float) $violation->paid_amount).' دينار']] : []),
                     ] as [$icon, $label, $value])
                         <div class="flex items-start gap-3 rounded-xl bg-slate-50 p-3 transition hover:bg-slate-100">
                             <x-icon :name="$icon" class="w-5 h-5 text-slate-400 mt-0.5" />
@@ -86,12 +87,17 @@
                         </ol>
                         <p class="rounded-xl bg-amber-50 p-3 text-xs text-amber-900 ring-1 ring-amber-200">بعد تسجيل السداد يصلك تنبيه وتتغير حالة المخالفة إلى «مسددة».</p>
                     </div>
+                @elseif (! $isAdmin && $open && (int) $violation->officer_id === (int) auth()->id())
+                    <div class="flex items-start gap-3 rounded-xl bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-200">
+                        <x-icon name="warning" class="w-5 h-5 shrink-0" />
+                        <p>أنت من حرّر هذه المخالفة، لذلك لا يمكنك تسجيل سدادها. يسجّل السداد شرطي آخر في مكتب المرور.</p>
+                    </div>
                 @elseif (! $isAdmin && $open)
-                    <p class="text-sm text-slate-600 mb-3">يتم السداد في مكتب المرور. بعد دفع المالك للغرامة، سجّل السداد هنا.</p>
-                    <form method="POST" action="{{ route('police.violations.pay', $violation) }}" onsubmit="return confirm('تأكيد تسجيل سداد {{ number_format($violation->type?->fine_amount) }} دينار؟')">
+                    <p class="text-sm text-slate-600 mb-3">السداد نقدًا في مكتب المرور. استلم المبلغ من المالك ثم سجّله هنا، ويولّد النظام إيصالًا برقم متسلسل.</p>
+                    <form method="POST" action="{{ route('police.violations.pay', $violation) }}" onsubmit="return confirm('تأكيد استلام {{ number_format($violation->type?->fine_amount) }} دينار نقدًا؟')">
                         @csrf
                         <button class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 font-bold text-white shadow hover:bg-emerald-500 transition">
-                            <x-icon name="check" class="w-5 h-5" /> تسجيل السداد
+                            <x-icon name="check" class="w-5 h-5" /> تسجيل السداد ({{ number_format($violation->type?->fine_amount) }} دينار)
                         </button>
                     </form>
                 @elseif ($isAdmin && $open)
@@ -110,6 +116,12 @@
                         <x-icon :name="$violation->status === 'paid' ? 'check' : 'x-circle'" class="w-5 h-5 mt-0.5" />
                         <p>{{ $violation->status === 'paid' ? 'المخالفة مسددة، ولا يوجد إجراء مطلوب.' : 'المخالفة ملغاة.' }}</p>
                     </div>
+                    @if ($violation->receipt_number && ! $isDriver && ! $isAdmin)
+                        <a href="{{ route('police.violations.receipt', $violation) }}" target="_blank"
+                           class="mt-3 flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50 transition">
+                            <x-icon name="document" class="w-5 h-5" /> طباعة الإيصال <span dir="ltr">{{ $violation->receipt_number }}</span>
+                        </a>
+                    @endif
                 @endif
 
                 @if ($imp)

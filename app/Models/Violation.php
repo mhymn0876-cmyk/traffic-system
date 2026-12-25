@@ -8,9 +8,10 @@ class Violation extends Model
 {
 
     protected $fillable = ['reference_no', 'vehicle_id', 'officer_id', 'driver_license_number', 'violation_type_id',
-                           'location', 'occurred_at', 'details', 'due_date', 'status', 'paid_at'];
+                           'location', 'occurred_at', 'details', 'due_date', 'status', 'paid_at',
+                           'receipt_number', 'paid_amount'];
 
-    protected $casts = ['occurred_at' => 'datetime', 'due_date' => 'datetime', 'paid_at' => 'datetime'];
+    protected $casts = ['occurred_at' => 'datetime', 'due_date' => 'datetime', 'paid_at' => 'datetime', 'paid_amount' => 'decimal:2'];
 
     // تُحسب مهلة السداد تلقائيًا عند إنشاء المخالفة
     protected static function booted(): void
@@ -25,6 +26,15 @@ class Violation extends Model
     {
         $prefix = 'VL-'.now()->year.'-';
         $last = static::where('reference_no', 'like', $prefix.'%')->max('reference_no');
+
+        return $prefix.str_pad((string) ($last ? ((int) substr($last, -6)) + 1 : 1), 6, '0', STR_PAD_LEFT);
+    }
+
+    // رقم إيصال متسلسل لكل سنة: RC-2026-000123
+    public static function nextReceipt(): string
+    {
+        $prefix = 'RC-'.now()->year.'-';
+        $last = static::where('receipt_number', 'like', $prefix.'%')->max('receipt_number');
 
         return $prefix.str_pad((string) ($last ? ((int) substr($last, -6)) + 1 : 1), 6, '0', STR_PAD_LEFT);
     }

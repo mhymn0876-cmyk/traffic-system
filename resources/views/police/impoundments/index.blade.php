@@ -1,5 +1,7 @@
 <x-app-layout>
-    <x-slot name="header">الحجز</x-slot>
+    <x-slot name="header">السجلات</x-slot>
+
+    <x-records-nav current="impoundments" />
 
     <x-tabs route="police.impoundments.index" :current="$tab" :counts="$counts" alert="required" :tabs="[
         'required' => ['مطلوبة للحجز', 'warning'], 'active' => ['محجوزة حاليًا', 'lock'], 'released' => ['مُفرج عنها', 'check'],

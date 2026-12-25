@@ -69,12 +69,17 @@
         {{-- رسائل النجاح والخطأ: تطفو فوق الصفحة وما تدفعش المحتوى لتحت، وتختفي وحدها بعد 6 ثواني --}}
         @foreach (['success', 'error'] as $kind)
             @if (session($kind))
-                <div x-data="{ show: true }" x-init="setTimeout(() => show = false, 6000)" x-show="show"
+                <div x-data="{ show: true }" x-init="setTimeout(() => show = false, {{ session('receipt') ? 15000 : 6000 }})" x-show="show"
                      x-transition.opacity.duration.200ms
                      class="toast fixed inset-x-3 top-3 z-[60] mx-auto max-w-lg md:top-5 print:hidden" role="status" aria-live="polite">
                     <div class="flex items-start gap-3 rounded-xl border p-4 text-sm shadow-lg {{ $kind === 'success' ? 'bg-green-50 border-green-200 text-green-800' : 'bg-red-50 border-red-200 text-red-800' }}">
                         <x-icon :name="$kind === 'success' ? 'check' : 'warning'" class="w-5 h-5 shrink-0 mt-0.5" />
-                        <p class="flex-1">{{ session($kind) }}</p>
+                        <div class="flex-1">
+                            <p>{{ session($kind) }}</p>
+                            @if ($kind === 'success' && session('receipt') && Route::has('police.violations.receipt'))
+                                <a href="{{ route('police.violations.receipt', session('receipt')) }}" target="_blank" class="mt-1 inline-block font-bold underline">طباعة الإيصال</a>
+                            @endif
+                        </div>
                         <button type="button" @click="show = false" class="shrink-0 rounded p-0.5 opacity-60 hover:opacity-100" aria-label="إغلاق">&times;</button>
                     </div>
                 </div>

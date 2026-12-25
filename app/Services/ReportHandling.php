@@ -70,6 +70,46 @@ class ReportHandling
         });
     }
 
+    // الإحالة إلى جهاز الأشغال العامة (جهة خارجية بالاسم فقط)، ومعاها المرور اختياريًا.
+    // بدون شرطي: البلاغ يبقى عند المدير وهو اللي يقرر ويغلق بعد الصيانة.
+    // مع شرطي: البلاغ يتحال للجهتين، والشرطي ينظّم السير وهو اللي يقرر ويغلق.
+    public function referToPublicWorks(Report $report, Admin $admin, ?PoliceOfficer $officer = null, ?string $note = null): void
+    {
+        DB::transaction(function () use ($report, $admin, $officer, $note) {
+            $changes = ['public_works_referred_at' => now(), 'updated_at' => now()];
+            if ($officer) {
+                $changes += ['status' => 'forwarded', 'assigned_officer_id' => $officer->user_id];
+            }
+
+            $moved = Report::whereKey($report->id)
+                ->where('status', 'under_review')
+                ->where('handled_by', $admin->user_id)
+                ->whereNull('public_works_referred_at')
+                ->update($changes);
+
+            abort_unless($moved === 1, 409, 'لا يمكن إحالة هذا البلاغ');
+
+            $report = Report::findOrFail($report->id);
+            $pw = config('traffic.public_works_name');
+            $text = $officer ? "أُحيل البلاغ إلى المرور و{$pw}" : "أُحيل البلاغ إلى {$pw}";
+
+            ReportStatusHistory::create([
+                'report_id' => $report->id, 'old_status' => 'under_review', 'new_status' => $report->status,
+                'note' => $note ? "{$text}. {$note}" : $text,
+            ]);
+            AuditLog::record('report_public_works', $report, ['status' => 'under_review'], array_filter([
+                'status' => $report->status, 'public_works_referred_at' => $report->public_works_referred_at->format('Y-m-d H:i'),
+                'assigned_officer_id' => $officer?->user_id,
+            ]));
+
+            $this->notify($report->reporter_id, 'report_status_changed', 'أُحيل بلاغك', "{$text}، رقم {$report->reference_no}.", $report);
+            if ($officer) {
+                $this->notify($officer->user_id, 'report_forwarded', 'بلاغ محال إليك',
+                    "أُحيل إليك البلاغ رقم {$report->reference_no} في منطقة {$report->area}، وأُحيل أيضًا إلى {$pw}. نظّم حركة السير في الموقع.", $report);
+            }
+        });
+    }
+
     // القرار: accepted أو rejected — من المدير المستلم، أو من الشرطي إذا كان البلاغ محوَّلًا إليه
     public function decide(Report $report, string $status, string $note, User $user): void
     {

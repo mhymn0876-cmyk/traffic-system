@@ -6,6 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\Vehicle;
 use App\Models\Violation;
+use App\Models\ViolationType;
+use App\Services\LicenseCheck;
+use Illuminate\Support\Carbon;
+use App\Exceptions\RegistryUnavailable;
+use App\Services\RegistryClient;
 use App\Services\VehicleLookup;
 use App\Support\Notify;
 use Illuminate\Http\RedirectResponse;
@@ -47,7 +52,7 @@ class ViolationController extends Controller
     }
 
     // FR-10: مخالفة أو أكثر في مرة واحدة (مخالفة منفصلة لكل نوع)
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, RegistryClient $registry, LicenseCheck $licenses): RedirectResponse
     {
         $data = $request->validate([
             'vehicle_id'            => ['required', 'exists:vehicles,id'],
@@ -70,7 +75,50 @@ class ViolationController extends Controller
             return back()->withInput()->with('error', 'لا يمكن تحرير مخالفة على مركبة محجوزة.');
         }
 
-        $created = DB::transaction(function () use ($data, $request, $vehicle) {
+        // FR-10: لا تُحرَّر مخالفة على لوحة غير موجودة في منظومة التسجيل.
+        // لو المنظومة ما ترد، نكملوا بالنسخة المحلية (الشرطي شافها في ملف المركبة).
+        $offline = false;
+        try {
+            if (! $registry->vehicle($vehicle->plate_number)) {
+                return back()->withInput()->with('error', 'اللوحة غير مسجلة في منظومة تسجيل المركبات، فلا يمكن تحرير مخالفة عليها.');
+            }
+        } catch (RegistryUnavailable) {
+            $offline = true;
+        }
+
+        $types = ViolationType::whereIn('id', $data['violation_type_ids'])->get();
+        $licenseNo = ! empty($data['driver_license_number']) ? strtoupper(trim($data['driver_license_number'])) : null;
+
+        // مخالفات الأوراق: ما تتحررش لو الورقة سارية (إلا لو المنظومة ما تردش)
+        if (! $offline) {
+            foreach (config('traffic.document_violation_types') as $field => $name) {
+                if ($types->contains('name', $name) && $vehicle->documentStatus($field) !== 'expired' && $vehicle->{$field}) {
+                    return back()->withInput()->with('error', "لا يمكن تحرير مخالفة «{$name}» لأن الورقة سارية حتى {$vehicle->{$field}->format('Y-m-d')}.");
+                }
+            }
+        }
+
+        // مخالفة انتهاء رخصة القيادة: تتحرر فقط لو رخصة السائق منتهية فعلًا
+        if ($types->contains('name', config('traffic.license_violation_type'))) {
+            if (! $licenseNo) {
+                return back()->withInput()->with('error', 'أدخل رقم رخصة السائق لتحرير مخالفة انتهاء رخصة القيادة.');
+            }
+            $lic = $licenses->byNumber($licenseNo);
+            $msg = match ($lic['status']) {
+                'valid'     => 'لا يمكن تحرير مخالفة انتهاء رخصة القيادة لأن الرخصة '.$licenseNo.' سارية حتى '.$lic['expiry']->format('Y-m-d').'.',
+                'not_found' => 'لا توجد رخصة قيادة بالرقم '.$licenseNo.' في منظومة التسجيل.',
+                default     => null, // expired، أو المنظومة ما تردش
+            };
+            if ($msg) {
+                return back()->withInput()->with('error', $msg);
+            }
+        }
+
+        // مهلة السداد تُحسب من وقت وقوع المخالفة. لو فاتت قبل التحرير، تتسجل المخالفة «منتهية المدة» فورًا
+        $dueDate = Carbon::parse($data['occurred_at'])->addDays(config('traffic.violation_payment_days', 3));
+        $lapsed = $dueDate->isPast();
+
+        $created = DB::transaction(function () use ($data, $request, $vehicle, $licenseNo, $dueDate, $lapsed) {
             $list = collect();
 
             foreach ($data['violation_type_ids'] as $typeId) {
@@ -79,22 +127,26 @@ class ViolationController extends Controller
                     'vehicle_id'            => $vehicle->id,
                     'officer_id'            => $request->user()->id,
                     'violation_type_id'     => $typeId,
-                    'driver_license_number' => ! empty($data['driver_license_number']) ? strtoupper($data['driver_license_number']) : null,
+                    'driver_license_number' => $licenseNo,
                     'location'              => $data['location'],
                     'occurred_at'           => $data['occurred_at'],
                     'details'               => $data['details'] ?? null,
-                    'status'                => 'registered',
-                ]); // due_date = occurred_at + 3 أيام (تلقائيًا من الـModel)
+                    'due_date'              => $dueDate,
+                    'status'                => $lapsed ? 'expired' : 'registered',
+                ]);
                 $violation->load('type');
 
                 AuditLog::record('violation_created', $violation, null, [
                     'reference_no' => $violation->reference_no, 'plate_number' => $vehicle->plate_number,
                     'type' => $violation->type->name, 'fine' => $violation->type->fine_amount,
-                    'driver_license_number' => $violation->driver_license_number,
+                    'driver_license_number' => $violation->driver_license_number, 'status' => $violation->status,
                 ]);
 
-                Notify::user($vehicle->owner_id, 'violation_created', 'مخالفة مرورية جديدة',
-                    "تم تحرير مخالفة «{$violation->type->name}» على المركبة {$vehicle->plate_number}. يرجى سدادها قبل {$violation->due_date->format('Y-m-d')} في مكتب المرور.",
+                Notify::user($vehicle->owner_id, $lapsed ? 'violation_expired' : 'violation_created',
+                    $lapsed ? 'مخالفة مرورية منتهية المدة' : 'مخالفة مرورية جديدة',
+                    $lapsed
+                        ? "تم تحرير مخالفة «{$violation->type->name}» على المركبة {$vehicle->plate_number}، وقد انتهت مهلة سدادها في {$violation->due_date->format('Y-m-d')}. المركبة مطلوبة للحجز."
+                        : "تم تحرير مخالفة «{$violation->type->name}» على المركبة {$vehicle->plate_number}. يرجى سدادها قبل {$violation->due_date->format('Y-m-d')} في مكتب المرور.",
                     'violation', $violation->id);
 
                 $list->push($violation);
@@ -106,9 +158,14 @@ class ViolationController extends Controller
         $refs = $created->pluck('reference_no')->implode('، ');
         $total = number_format($created->sum(fn ($v) => (float) $v->type->fine_amount));
 
-        return back()->with('success', $created->count() > 1
+        $msg = $created->count() > 1
             ? "تم تحرير {$created->count()} مخالفات ({$refs}) بإجمالي {$total} دينار."
-            : "تم تحرير المخالفة {$refs} بغرامة {$total} دينار.");
+            : "تم تحرير المخالفة {$refs} بغرامة {$total} دينار.";
+        if ($lapsed) {
+            $msg .= ' مهلة السداد انتهت بالفعل، فالمركبة مطلوبة للحجز.';
+        }
+
+        return back()->with('success', $msg);
     }
 
     public function show(Violation $violation): View
@@ -119,24 +176,39 @@ class ViolationController extends Controller
         return view('violations.show', compact('violation', 'logs'));
     }
 
-    // FR-12: السداد يصير في مكتب المرور، والشرطي يسجّله هنا
+    // FR-12: السداد نقدًا في مكتب المرور. الشرطي يستلم المبلغ ويسجله، والنظام يولّد إيصال برقم متسلسل.
     public function pay(Request $request, Violation $violation): RedirectResponse
     {
         if (! in_array($violation->status, ['registered', 'expired'], true)) {
             return back()->with('error', 'هذه المخالفة غير مطلوب سدادها.');
         }
 
+        // منع تضارب المصالح: اللي حرر المخالفة ما يسجلش سدادها
+        if ((int) $violation->officer_id === (int) $request->user()->id) {
+            return back()->with('error', 'لا يمكنك تسجيل سداد مخالفة حررتها بنفسك. يسجّل سدادها شرطي آخر.');
+        }
+
+        $violation->loadMissing('type', 'vehicle');
+
         DB::transaction(function () use ($violation) {
             $old = $violation->status;
-            $violation->update(['status' => 'paid', 'paid_at' => now()]);
+            $violation->update([
+                'status'         => 'paid',
+                'paid_at'        => now(),
+                'receipt_number' => Violation::nextReceipt(),
+                'paid_amount'    => $violation->type?->fine_amount ?? 0,
+            ]);
 
-            AuditLog::record('violation_paid', $violation, ['status' => $old], ['status' => 'paid']);
+            // سجل الإجراءات هو اللي يحدد مين استلم الفلوس (ومنه تُحسب الخزينة اليومية)
+            AuditLog::record('violation_paid', $violation, ['status' => $old], [
+                'status' => 'paid', 'receipt_number' => $violation->receipt_number, 'paid_amount' => $violation->paid_amount,
+            ]);
 
             Notify::user($violation->vehicle?->owner_id, 'violation_paid', 'تم تسجيل سداد المخالفة',
-                "تم تسجيل سداد المخالفة رقم {$violation->reference_no}.", 'violation', $violation->id);
+                "تم تسجيل سداد المخالفة رقم {$violation->reference_no} بإيصال رقم {$violation->receipt_number}.", 'violation', $violation->id);
         });
 
-        $msg = 'تم تسجيل السداد.';
+        $msg = "تم تسجيل السداد بإيصال رقم {$violation->receipt_number}.";
         $vehicle = $violation->vehicle;
         if ($vehicle?->isImpounded()) {
             $msg .= $vehicle->violations()->whereIn('status', ['registered', 'expired'])->exists()
@@ -144,6 +216,17 @@ class ViolationController extends Controller
                 : ' يمكنك الآن الإفراج عن المركبة.';
         }
 
-        return back()->with('success', $msg);
+        return back()->with('success', $msg)->with('receipt', $violation->id);
+    }
+
+    // إيصال للطباعة
+    public function receipt(Violation $violation): View
+    {
+        abort_unless($violation->receipt_number, 404);
+        $violation->load(['vehicle', 'type']);
+        $collector = AuditLog::with('user')->where('action', 'violation_paid')
+            ->where('entity_type', 'Violation')->where('entity_id', $violation->id)->latest('created_at')->first()?->user;
+
+        return view('violations.receipt', compact('violation', 'collector'));
     }
 }

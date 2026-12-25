@@ -17,6 +17,7 @@ class Labels
         'broken_signal'     => ['signal', 'bg-purple-50 text-purple-600 ring-purple-100'],
         'congestion'        => ['clock', 'bg-blue-50 text-blue-600 ring-blue-100'],
         'abandoned_vehicle' => ['truck', 'bg-slate-100 text-slate-600 ring-slate-200'],
+        'obstacle'          => ['ban', 'bg-orange-50 text-orange-600 ring-orange-100'],
     ];
 
     public const VIOLATION_STATUSES = [
@@ -45,6 +46,7 @@ class Labels
         'report_created'         => 'إرسال بلاغ',
         'report_under_review'    => 'استلام بلاغ',
         'report_forwarded'       => 'إحالة بلاغ إلى شرطي',
+        'report_public_works'    => 'إحالة بلاغ إلى الأشغال العامة',
         'report_accepted'        => 'قبول بلاغ',
         'report_rejected'        => 'رفض بلاغ',
         'report_closed'          => 'إغلاق بلاغ',
@@ -68,7 +70,7 @@ class Labels
         'is_active' => 'مفعّل', 'password' => 'كلمة المرور', 'badge_number' => 'الرقم العسكري', 'rank' => 'الرتبة',
         'national_id' => 'الرقم الوطني', 'license_number' => 'رقم الرخصة', 'station' => 'المركز', 'employee_number' => 'الرقم الوظيفي', 'status' => 'الحالة', 'handled_by' => 'المدير',
         'assigned_officer_id' => 'الشرطي', 'decision_note' => 'سبب القرار', 'reason' => 'السبب',
-        'plate_number' => 'اللوحة', 'driver_license_number' => 'رخصة السائق', 'released_to' => 'المستلم', 'location' => 'المكان', 'fine' => 'الغرامة', 'reference_no' => 'الرقم المرجعي',
+        'plate_number' => 'اللوحة', 'driver_license_number' => 'رخصة السائق', 'released_to' => 'المستلم', 'receipt_number' => 'رقم الإيصال', 'paid_amount' => 'المبلغ المدفوع', 'location' => 'المكان', 'fine' => 'الغرامة', 'reference_no' => 'الرقم المرجعي', 'public_works_referred_at' => 'الإحالة إلى الأشغال العامة', 'latitude' => 'خط العرض', 'longitude' => 'خط الطول',
     ];
 
     public static function reportStatus(string $status): string

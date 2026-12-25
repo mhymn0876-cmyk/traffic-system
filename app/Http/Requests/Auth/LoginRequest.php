@@ -48,15 +48,13 @@ class LoginRequest extends FormRequest
         $this->ensureIsNotRateLimited();
 
         if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
-            RateLimiter::hit($this->throttleKey());
-
+                        RateLimiter::hit($this->throttleKey(), 600);
             throw ValidationException::withMessages([
                 'email' => trans('auth.failed'),
             ]);
         }
 
-        RateLimiter::clear($this->throttleKey());
-
+               RateLimiter::clear($this->throttleKey());
         // FR-02: الحساب الموقوف ما يدخلش
         if (! Auth::user()->is_active) {
             Auth::guard('web')->logout();
